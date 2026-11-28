@@ -30,6 +30,12 @@ export const userSettingsSchema = z.object({
   disableEasyForNewCards: z.boolean(),
   disableFlashcardAnimations: z.boolean(),
   ttsSpeakingRate: z.number(),
+  retireCardsEnabled: z.boolean(),
+  retireCardsIntervalDays: z.number(),
 });
 
 export type UserSettings = z.infer<typeof userSettingsSchema>;
+
+export type IntervalDaysUserSetting =
+  | "fsrsMaximumIntervalDays"
+  | "retireCardsIntervalDays";

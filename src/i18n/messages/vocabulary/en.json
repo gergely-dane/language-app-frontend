@@ -62,7 +62,9 @@
     "reverse": "Reverse",
     "new": "New",
     "due": "Due",
-    "exactDate": "Next review on {date}"
+    "exactDate": "Next review on {date}",
+    "retired": "Retired",
+    "retiredTooltip": "Retired by your Retire Well-Known Cards setting. Would be due on {date}."
   },
   "noLanguagesFound": "No languages found.",
   "noResults": "No results.",

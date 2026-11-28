@@ -20,8 +20,10 @@ export const useUpdateUserSettings = () => {
     },
     onSuccess: (settings) => {
       queryClient.setQueryData(userSettingsQueryKey, settings);
-      // Previewed review intervals depend on the scheduler settings.
+      // Scheduling and retirement settings change previewed intervals, due counts and the vocabulary table.
       void queryClient.invalidateQueries({ queryKey: ["flashcards"] });
+      void queryClient.invalidateQueries({ queryKey: ["translations"] });
+      void queryClient.invalidateQueries({ queryKey: ["statistics"] });
     },
   });
 };

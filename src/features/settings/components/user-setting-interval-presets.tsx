@@ -8,18 +8,31 @@ import { useAlert } from "@/context/alert-context";
 import { useGetUserSettings } from "@/features/settings/api/get-user-settings";
 import { useUpdateUserSettings } from "@/features/settings/api/update-user-settings";
 import { UserSettingLoadError } from "@/features/settings/components/user-setting-load-error";
-import { FSRS_MAXIMUM_INTERVAL_PRESETS } from "@/features/settings/constants";
+import { INTERVAL_PRESETS } from "@/features/settings/constants";
+import { type IntervalDaysUserSetting } from "@/features/settings/types";
 import { useI18n } from "@/hooks/use-i18n";
 
-export const FsrsMaximumIntervalSection = () => {
+type UserSettingIntervalPresetsProps = {
+  setting: IntervalDaysUserSetting;
+  title: string;
+  description: string;
+  getSavedMessage: (label: string) => string;
+  maxDays?: number;
+};
+
+export const UserSettingIntervalPresets = ({
+  setting,
+  title,
+  description,
+  getSavedMessage,
+  maxDays,
+}: UserSettingIntervalPresetsProps) => {
   const t = useI18n();
   const { showAlert } = useAlert();
   const id = useId();
 
   const { data: settings, isLoading, isError, refetch } = useGetUserSettings();
   const updateUserSettings = useUpdateUserSettings();
-
-  const title = t("settings.maximumIntervalTitle");
 
   if (!isLoading && (isError || !settings)) {
     return (
@@ -28,20 +41,16 @@ export const FsrsMaximumIntervalSection = () => {
   }
 
   const handleValueChange = async (value: string) => {
-    const preset = FSRS_MAXIMUM_INTERVAL_PRESETS.find(
-      (p) => p.days.toString() === value,
-    );
+    const preset = INTERVAL_PRESETS.find((p) => p.days.toString() === value);
     if (!settings || !preset) return;
 
     try {
       await updateUserSettings.mutateAsync({
         ...settings,
-        fsrsMaximumIntervalDays: preset.days,
+        [setting]: preset.days,
       });
       showAlert({
-        title: t("settings.maximumIntervalSaved", {
-          value: t(`settings.${preset.label}`),
-        }),
+        title: getSavedMessage(t(`settings.${preset.label}`)),
         variant: "default",
       });
     } catch {
@@ -52,9 +61,13 @@ export const FsrsMaximumIntervalSection = () => {
     }
   };
 
-  const selectedDays = updateUserSettings.isPending
-    ? updateUserSettings.variables.fsrsMaximumIntervalDays
-    : settings?.fsrsMaximumIntervalDays;
+  const savedDays = updateUserSettings.isPending
+    ? updateUserSettings.variables[setting]
+    : settings?.[setting];
+  const selectedDays =
+    savedDays === undefined || maxDays === undefined
+      ? savedDays
+      : Math.min(savedDays, maxDays);
 
   return (
     <section className="flex flex-col gap-3">
@@ -67,7 +80,7 @@ export const FsrsMaximumIntervalSection = () => {
         </h3>
 
         <p id={`${id}-description`} className="text-muted-foreground text-sm">
-          {t("settings.maximumIntervalDescription")}
+          {description}
         </p>
       </div>
 
@@ -83,11 +96,14 @@ export const FsrsMaximumIntervalSection = () => {
             aria-labelledby={`${id}-title`}
             aria-describedby={`${id}-description`}
           >
-            {FSRS_MAXIMUM_INTERVAL_PRESETS.map((preset) => (
+            {INTERVAL_PRESETS.map((preset) => (
               <TabsTrigger
                 key={preset.days}
                 value={preset.days.toString()}
-                disabled={updateUserSettings.isPending}
+                disabled={
+                  updateUserSettings.isPending ||
+                  (maxDays !== undefined && preset.days > maxDays)
+                }
               >
                 {t(`settings.${preset.label}`)}
               </TabsTrigger>

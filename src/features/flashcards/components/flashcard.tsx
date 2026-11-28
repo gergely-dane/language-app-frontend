@@ -6,14 +6,13 @@ import type { Translation } from "@/features/vocabulary/types";
 import { cn } from "@/lib/utils";
 
 import {
-  CARD_TRANSITION,
   FLASHCARD_DEALT_TARGET,
   FLASHCARD_EXIT_TARGETS,
   FLASHCARD_HIDDEN_TARGET,
   FLASHCARD_HOVER_LIFT,
   FLASHCARD_STACKED_TARGET,
-  HOVER_TRANSITION,
 } from "../constants";
+import { useFlashcardTransitions } from "../hooks/use-flashcard-transitions";
 import type { Direction, FlashcardExitDirections } from "../types";
 import { FlashcardSide } from "./flashcard-side";
 
@@ -52,6 +51,7 @@ export const FlashcardComp = ({
   isReverse,
 }: FlashcardCompProps) => {
   const isPresent = useIsPresent();
+  const transitions = useFlashcardTransitions();
   const exitDirections = usePresenceData() as
     | FlashcardExitDirections
     | undefined;
@@ -69,14 +69,14 @@ export const FlashcardComp = ({
       initial={getInitialTarget(revealsInPlace, enterDirection)}
       animate={{
         ...FLASHCARD_DEALT_TARGET,
-        transition: { ...CARD_TRANSITION, delay: enterDelay },
+        transition: { ...transitions.card, delay: enterDelay },
       }}
       exit={
         exitDirection
           ? FLASHCARD_EXIT_TARGETS[exitDirection]
           : FLASHCARD_STACKED_TARGET
       }
-      transition={CARD_TRANSITION}
+      transition={transitions.card}
       onUpdate={forceJsAnimation}
       onAnimationComplete={() => {
         if (isPresent) onEntered();
@@ -86,7 +86,7 @@ export const FlashcardComp = ({
         className="relative size-full cursor-pointer rounded-xl will-change-transform [transform-style:preserve-3d]"
         initial={false}
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ ...CARD_TRANSITION, y: HOVER_TRANSITION }}
+        transition={{ ...transitions.card, y: transitions.hover }}
         whileHover={{ y: FLASHCARD_HOVER_LIFT }}
         whileTap={{ y: FLASHCARD_HOVER_LIFT }}
         onClick={onFlip}

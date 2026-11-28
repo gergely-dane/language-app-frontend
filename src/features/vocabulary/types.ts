@@ -24,6 +24,8 @@ export const translationSchema = baseEntitySchema.extend({
 export const translationListItemSchema = translationSchema.extend({
   nextReviewDate: z.string().nullish(),
   reverseNextReviewDate: z.string().nullish(),
+  isRetired: z.boolean(),
+  isReverseRetired: z.boolean(),
 });
 
 export type Word = z.infer<typeof wordSchema>;

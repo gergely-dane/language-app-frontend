@@ -22,8 +22,8 @@ export const DisplaySettingsCard = () => {
   const t = useI18n();
 
   return (
-    <Card>
-      <CardHeader className="border-b">
+    <Card className="py-5">
+      <CardHeader className="border-b-2 pb-5">
         <CardTitle>{t("settings.displaySettings")}</CardTitle>
         <CardDescription>
           {t("settings.displaySettingsDescription")}

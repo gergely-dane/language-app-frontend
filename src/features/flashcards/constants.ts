@@ -5,6 +5,7 @@ import type {
   Direction,
   FlashcardRating,
   FlashcardTimeKey,
+  FlashcardTransitions,
   PracticeMode,
 } from "./types";
 
@@ -26,6 +27,22 @@ export const FADE_TRANSITION = {
 export const STACK_COLOR_TRANSITION = `background-color ${CARD_TRANSITION.duration}s cubic-bezier(${CARD_TRANSITION.ease.join(", ")})`;
 
 export const FLASHCARD_STACK_STAGGER = 0.075;
+
+export const FLASHCARD_TRANSITIONS: FlashcardTransitions = {
+  card: CARD_TRANSITION,
+  hover: HOVER_TRANSITION,
+  fade: FADE_TRANSITION,
+  stackColor: STACK_COLOR_TRANSITION,
+  stackStagger: FLASHCARD_STACK_STAGGER,
+};
+
+export const INSTANT_FLASHCARD_TRANSITIONS: FlashcardTransitions = {
+  card: { duration: 0 },
+  hover: { duration: 0 },
+  fade: { duration: 0 },
+  stackColor: "none",
+  stackStagger: 0,
+};
 
 export const FLASHCARD_STACK_DEPTHS: readonly {
   target: TargetAndTransition;

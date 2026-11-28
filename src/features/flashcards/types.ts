@@ -1,3 +1,4 @@
+import type { Transition } from "motion/react";
 import { z } from "zod";
 
 import { translationSchema } from "@/features/vocabulary/types";
@@ -15,6 +16,14 @@ export type FlashcardTimeKey =
   | "easyNextReviewMinutes";
 
 export type FlashcardExitDirections = Partial<Record<string, Direction>>;
+
+export type FlashcardTransitions = {
+  card: Transition;
+  hover: Transition;
+  fade: Transition;
+  stackColor: string;
+  stackStagger: number;
+};
 
 export const practiceModeSchema = z.enum(PRACTICE_MODE);
 

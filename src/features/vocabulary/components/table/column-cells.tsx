@@ -76,7 +76,8 @@ export const TranslationsCell = ({
 export const NextReviewCell = ({
   row,
 }: CellContext<TranslationListItem, unknown>) => {
-  const { nextReviewDate, reverseNextReviewDate } = row.original;
+  const { nextReviewDate, reverseNextReviewDate, isRetired, isReverseRetired } =
+    row.original;
   const t = useI18n();
 
   return (
@@ -84,11 +85,13 @@ export const NextReviewCell = ({
       <NextReviewLine
         label={t("vocabulary.nextReview.normal")}
         nextReviewDate={nextReviewDate}
+        isRetired={isRetired}
       />
 
       <NextReviewLine
         label={t("vocabulary.nextReview.reverse")}
         nextReviewDate={reverseNextReviewDate}
+        isRetired={isReverseRetired}
       />
     </div>
   );

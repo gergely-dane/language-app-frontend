@@ -5,11 +5,8 @@ import { type ReactNode, useState } from "react";
 
 import { FlashcardComp } from "@/features/flashcards/components/flashcard";
 import { FlashcardStack } from "@/features/flashcards/components/flashcard-stack";
-import {
-  FADE_TRANSITION,
-  FLASHCARD_STACK_STAGGER,
-  FLASHCARD_SWIPE_THRESHOLD,
-} from "@/features/flashcards/constants";
+import { FLASHCARD_SWIPE_THRESHOLD } from "@/features/flashcards/constants";
+import { useFlashcardTransitions } from "@/features/flashcards/hooks/use-flashcard-transitions";
 import type {
   DealtFlashcard,
   Direction,
@@ -45,6 +42,8 @@ export const FlashcardDeck = ({
   onCardEntered,
   isReverse,
 }: FlashcardDeckProps) => {
+  const transitions = useFlashcardTransitions();
+
   const { ref: swipeRef } = useDetectSwipeOnElement<HTMLDivElement>(
     FLASHCARD_SWIPE_THRESHOLD,
     onSwipe,
@@ -55,7 +54,7 @@ export const FlashcardDeck = ({
       new Map(
         getFlashcardStackLayers(stack).map((layer, index) => [
           layer.id,
-          index * FLASHCARD_STACK_STAGGER,
+          index * transitions.stackStagger,
         ]),
       ),
   );
@@ -86,7 +85,7 @@ export const FlashcardDeck = ({
               enterDirection={dealtCard.enterDirection}
               enterDelay={
                 dealtCard.key === introCardKey
-                  ? introLayerDelays.size * FLASHCARD_STACK_STAGGER
+                  ? introLayerDelays.size * transitions.stackStagger
                   : 0
               }
               onFlip={onFlip}
@@ -102,7 +101,7 @@ export const FlashcardDeck = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={FADE_TRANSITION}
+              transition={transitions.fade}
             >
               {emptyState}
             </motion.div>

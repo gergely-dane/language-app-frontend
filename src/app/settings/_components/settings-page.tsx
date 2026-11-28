@@ -64,8 +64,8 @@ export const SettingsPage = () => {
       </p>
 
       <div className="mt-6 flex flex-col gap-6 max-lg:mt-4">
-        <Card>
-          <CardHeader>
+        <Card className="py-5">
+          <CardHeader className="border-b-2 pb-5">
             <CardTitle>{t("settings.profile")}</CardTitle>
             <CardDescription>
               {t("settings.profileDescription")}

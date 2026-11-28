@@ -16,14 +16,14 @@ export const FSRS_DESIRED_RETENTION_MAX = 0.95;
 
 export const FSRS_DESIRED_RETENTION_STEP = 0.01;
 
-export const FSRS_MAXIMUM_INTERVAL_PRESETS = [
-  { days: 30, label: "maximumIntervalPreset1Month" },
-  { days: 90, label: "maximumIntervalPreset3Months" },
-  { days: 180, label: "maximumIntervalPreset6Months" },
-  { days: 365, label: "maximumIntervalPreset1Year" },
-  { days: 730, label: "maximumIntervalPreset2Years" },
-  { days: 1825, label: "maximumIntervalPreset5Years" },
-  { days: 3650, label: "maximumIntervalPreset10Years" },
+export const INTERVAL_PRESETS = [
+  { days: 30, label: "intervalPreset1Month" },
+  { days: 90, label: "intervalPreset3Months" },
+  { days: 180, label: "intervalPreset6Months" },
+  { days: 365, label: "intervalPreset1Year" },
+  { days: 730, label: "intervalPreset2Years" },
+  { days: 1825, label: "intervalPreset5Years" },
+  { days: 3650, label: "intervalPreset10Years" },
 ] as const;
 
 export const TTS_SPEAKING_RATE_MIN = 0.5;

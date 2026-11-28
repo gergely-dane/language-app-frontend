@@ -4,15 +4,18 @@ import { useFormatter, useNow } from "next-intl";
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { useI18n } from "@/hooks/use-i18n";
+import { cn } from "@/lib/utils";
 
 type NextReviewLineProps = {
   label: string;
   nextReviewDate?: string | null;
+  isRetired: boolean;
 };
 
 export const NextReviewLine = ({
   label,
   nextReviewDate,
+  isRetired,
 }: NextReviewLineProps) => {
   const t = useI18n();
   const format = useFormatter();
@@ -26,23 +29,33 @@ export const NextReviewLine = ({
 
       {date ? (
         <Tooltip
-          content={t("vocabulary.nextReview.exactDate", {
-            date: date.toLocaleString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-            }),
-          })}
+          content={t(
+            isRetired
+              ? "vocabulary.nextReview.retiredTooltip"
+              : "vocabulary.nextReview.exactDate",
+            {
+              date: date.toLocaleString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              }),
+            },
+          )}
         >
           <span
             tabIndex={0}
-            className="focus-visible:ring-ring/50 cursor-help justify-self-start truncate rounded-sm font-mono outline-none focus-visible:ring-[3px]"
+            className={cn(
+              "focus-visible:ring-ring/50 cursor-help justify-self-start truncate rounded-sm font-mono outline-none focus-visible:ring-[3px]",
+              isRetired && "text-muted-foreground",
+            )}
           >
-            {date <= now
-              ? t("vocabulary.nextReview.due")
-              : format.relativeTime(date, now)}
+            {isRetired
+              ? t("vocabulary.nextReview.retired")
+              : date <= now
+                ? t("vocabulary.nextReview.due")
+                : format.relativeTime(date, now)}
           </span>
         </Tooltip>
       ) : (

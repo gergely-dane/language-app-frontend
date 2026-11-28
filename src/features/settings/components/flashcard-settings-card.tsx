@@ -9,8 +9,9 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { CardShuffleSection } from "@/features/settings/components/card-shuffle-section";
-import { FsrsMaximumIntervalSection } from "@/features/settings/components/fsrs/fsrs-maximum-interval-section";
 import { FsrsOptimizationSection } from "@/features/settings/components/fsrs/fsrs-optimization-section";
+import { RetireCardsSection } from "@/features/settings/components/retire-cards-section";
+import { UserSettingIntervalPresets } from "@/features/settings/components/user-setting-interval-presets";
 import { UserSettingSlider } from "@/features/settings/components/user-setting-slider";
 import { UserSettingSwitch } from "@/features/settings/components/user-setting-switch";
 import {
@@ -25,8 +26,8 @@ export const FlashcardSettingsCard = () => {
   const t = useI18n();
 
   return (
-    <Card>
-      <CardHeader className="border-b">
+    <Card className="py-5">
+      <CardHeader className="border-b-2 pb-5">
         <CardTitle>{t("settings.flashcardSettings")}</CardTitle>
         <CardDescription>
           {t("settings.flashcardSettingsDescription")}
@@ -59,7 +60,18 @@ export const FlashcardSettingsCard = () => {
 
         <Separator />
 
-        <FsrsMaximumIntervalSection />
+        <UserSettingIntervalPresets
+          setting="fsrsMaximumIntervalDays"
+          title={t("settings.maximumIntervalTitle")}
+          description={t("settings.maximumIntervalDescription")}
+          getSavedMessage={(label) =>
+            t("settings.maximumIntervalSaved", { value: label })
+          }
+        />
+
+        <Separator />
+
+        <RetireCardsSection />
 
         <Separator />
 

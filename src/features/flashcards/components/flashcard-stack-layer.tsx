@@ -4,12 +4,10 @@ import { motion } from "motion/react";
 import { useState } from "react";
 
 import {
-  CARD_TRANSITION,
-  FADE_TRANSITION,
   FLASHCARD_STACK_DEPTHS,
   FLASHCARD_STACK_HIDDEN_TARGET,
-  STACK_COLOR_TRANSITION,
 } from "@/features/flashcards/constants";
+import { useFlashcardTransitions } from "@/features/flashcards/hooks/use-flashcard-transitions";
 import { cn } from "@/lib/utils";
 
 type FlashcardStackLayerProps = {
@@ -23,6 +21,7 @@ export const FlashcardStackLayer = ({
   introDelay,
   entersFromTop,
 }: FlashcardStackLayerProps) => {
+  const transitions = useFlashcardTransitions();
   const [delay, setDelay] = useState(introDelay);
   const { target, colorClass } = FLASHCARD_STACK_DEPTHS[depth];
 
@@ -32,7 +31,7 @@ export const FlashcardStackLayer = ({
         "ring-flashcard-outline absolute inset-x-0 top-0 h-50 rounded-xl ring-2 will-change-transform md:h-66 lg:h-76",
         colorClass,
       )}
-      style={{ transition: STACK_COLOR_TRANSITION }}
+      style={{ transition: transitions.stackColor }}
       initial={
         entersFromTop
           ? { ...FLASHCARD_STACK_DEPTHS[0].target, opacity: 1 }
@@ -41,14 +40,14 @@ export const FlashcardStackLayer = ({
       animate={{
         ...target,
         opacity: 1,
-        transition: { ...CARD_TRANSITION, delay },
+        transition: { ...transitions.card, delay },
       }}
       exit={
         depth === 0
-          ? { opacity: 0, transition: FADE_TRANSITION }
+          ? { opacity: 0, transition: transitions.fade }
           : FLASHCARD_STACK_HIDDEN_TARGET
       }
-      transition={CARD_TRANSITION}
+      transition={transitions.card}
       onAnimationComplete={() => setDelay(0)}
     />
   );
