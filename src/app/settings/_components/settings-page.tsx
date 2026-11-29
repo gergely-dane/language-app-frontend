@@ -3,6 +3,7 @@
 import { IconCheck } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
+import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,6 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert } from "@/context/alert-context";
 import { DisplaySettingsCard } from "@/features/settings/components/display-settings-card";
 import { FlashcardSettingsCard } from "@/features/settings/components/flashcard-settings-card";
+import { ResetSettingsButton } from "@/features/settings/components/reset-settings-button";
+import { ALL_SETTING_KEYS } from "@/features/settings/constants";
 import { useGetUser } from "@/features/user/api/get-user";
 import { useUpdateUser } from "@/features/user/api/update-user";
 import { useI18n } from "@/hooks/use-i18n";
@@ -57,11 +60,19 @@ export const SettingsPage = () => {
 
   return (
     <div className="mx-auto w-full max-w-2xl self-stretch">
-      <h1 className="text-3xl">{t("settings.title")}</h1>
-
-      <p className="text-muted-foreground font-semibold">
-        {t("settings.manageYourPreferences")}
-      </p>
+      <PageHeader
+        title={t("settings.title")}
+        subtitle={t("settings.manageYourPreferences")}
+        action={
+          <ResetSettingsButton
+            settingKeys={ALL_SETTING_KEYS}
+            label={t("settings.resetAllSettings")}
+            dialogTitle={t("settings.resetAllSettingsTitle")}
+            dialogDescription={t("settings.resetAllSettingsDescription")}
+            successMessage={t("settings.resetAllSettingsSuccess")}
+          />
+        }
+      />
 
       <div className="mt-6 flex flex-col gap-6 max-lg:mt-4">
         <Card className="py-5">

@@ -6,8 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { useAlert } from "@/context/alert-context";
 import { useGetUserSettings } from "@/features/settings/api/get-user-settings";
+import { useGetUserSettingsDefaults } from "@/features/settings/api/get-user-settings-defaults";
 import { useUpdateUserSettings } from "@/features/settings/api/update-user-settings";
 import { UserSettingLoadError } from "@/features/settings/components/user-setting-load-error";
+import { UserSettingWarning } from "@/features/settings/components/user-setting-warning";
 import { USER_SETTING_SLIDER_SAVE_DELAY_MS } from "@/features/settings/constants";
 import { type UserSettings } from "@/features/settings/types";
 import { useI18n } from "@/hooks/use-i18n";
@@ -25,6 +27,7 @@ type UserSettingSliderProps = {
   step: number;
   formatValue: (value: number) => string;
   getSavedMessage: (value: number) => string;
+  warnWhenNotDefault?: boolean;
 };
 
 export const UserSettingSlider = ({
@@ -36,12 +39,14 @@ export const UserSettingSlider = ({
   step,
   formatValue,
   getSavedMessage,
+  warnWhenNotDefault = false,
 }: UserSettingSliderProps) => {
   const t = useI18n();
   const { showAlert } = useAlert();
   const id = useId();
 
   const { data: settings, isLoading, isError, refetch } = useGetUserSettings();
+  const { data: defaults } = useGetUserSettingsDefaults();
   const updateUserSettings = useUpdateUserSettings();
 
   const [draft, setDraft] = useState<number | null>(null);
@@ -56,6 +61,12 @@ export const UserSettingSlider = ({
   }
 
   const value = draft ?? settings?.[setting];
+  const defaultValue = defaults?.[setting];
+  const showsWarning =
+    warnWhenNotDefault &&
+    value !== undefined &&
+    defaultValue !== undefined &&
+    value !== defaultValue;
 
   const clearDraft = (savedValue: number) =>
     setDraft((current) => (current === savedValue ? null : current));
@@ -127,6 +138,14 @@ export const UserSettingSlider = ({
           value={[value]}
           onValueChange={([next]) => setDraft(next)}
           onValueCommit={([next]) => handleValueCommit(next)}
+        />
+      )}
+
+      {showsWarning && (
+        <UserSettingWarning
+          message={t("settings.notRecommendedValue", {
+            value: formatValue(defaultValue),
+          })}
         />
       )}
     </section>

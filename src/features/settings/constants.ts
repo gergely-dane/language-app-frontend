@@ -1,3 +1,5 @@
+import type { UserSettings } from "@/features/settings/types";
+
 export const FSRS_OPTIMIZATION_STATE = {
   NeverRun: 0,
   Pending: 1,
@@ -5,6 +7,28 @@ export const FSRS_OPTIMIZATION_STATE = {
   Completed: 3,
   Failed: 4,
 } as const;
+
+export const DISPLAY_SETTING_KEYS = [
+  "showNativeLanguageNames",
+  "disableFlashcardAnimations",
+  "ttsSpeakingRate",
+] as const satisfies readonly (keyof UserSettings)[];
+
+export const FLASHCARD_SETTING_KEYS = [
+  "fsrsFuzzingEnabled",
+  "fsrsDesiredRetention",
+  "fsrsMaximumIntervalDays",
+  "retireCardsEnabled",
+  "retireCardsIntervalDays",
+  "cardShuffleEnabled",
+  "cardShufflePoolSize",
+  "disableEasyForNewCards",
+] as const satisfies readonly (keyof UserSettings)[];
+
+export const ALL_SETTING_KEYS = [
+  ...DISPLAY_SETTING_KEYS,
+  ...FLASHCARD_SETTING_KEYS,
+] as const;
 
 export const CARD_SHUFFLE_POOL_SIZE_MIN = 2;
 

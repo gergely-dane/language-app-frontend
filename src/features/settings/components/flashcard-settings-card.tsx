@@ -2,6 +2,7 @@
 
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -10,11 +11,13 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { CardShuffleSection } from "@/features/settings/components/card-shuffle-section";
 import { FsrsOptimizationSection } from "@/features/settings/components/fsrs/fsrs-optimization-section";
+import { ResetSettingsButton } from "@/features/settings/components/reset-settings-button";
 import { RetireCardsSection } from "@/features/settings/components/retire-cards-section";
 import { UserSettingIntervalPresets } from "@/features/settings/components/user-setting-interval-presets";
 import { UserSettingSlider } from "@/features/settings/components/user-setting-slider";
 import { UserSettingSwitch } from "@/features/settings/components/user-setting-switch";
 import {
+  FLASHCARD_SETTING_KEYS,
   FSRS_DESIRED_RETENTION_MAX,
   FSRS_DESIRED_RETENTION_MIN,
   FSRS_DESIRED_RETENTION_STEP,
@@ -32,6 +35,16 @@ export const FlashcardSettingsCard = () => {
         <CardDescription>
           {t("settings.flashcardSettingsDescription")}
         </CardDescription>
+
+        <CardAction>
+          <ResetSettingsButton
+            settingKeys={FLASHCARD_SETTING_KEYS}
+            label={t("settings.resetToDefaults")}
+            dialogTitle={t("settings.resetFlashcardSettingsTitle")}
+            dialogDescription={t("settings.resetFlashcardSettingsDescription")}
+            successMessage={t("settings.resetFlashcardSettingsSuccess")}
+          />
+        </CardAction>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6">
@@ -53,6 +66,7 @@ export const FlashcardSettingsCard = () => {
           max={FSRS_DESIRED_RETENTION_MAX}
           step={FSRS_DESIRED_RETENTION_STEP}
           formatValue={formatPercent}
+          warnWhenNotDefault
           getSavedMessage={(value) =>
             t("settings.desiredRetentionSaved", { value: formatPercent(value) })
           }
