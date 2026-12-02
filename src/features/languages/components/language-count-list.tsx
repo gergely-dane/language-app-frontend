@@ -8,6 +8,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguages } from "@/features/languages/api/get-languages";
 import { useI18n } from "@/hooks/use-i18n";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ type LanguageCountListProps = {
   anyLabel: string;
   anyValue: string;
   languageCounts: [number | null, number][];
+  areCountsLoading?: boolean;
   selectedId: number | null;
   onSelect: (id: number | null) => void;
 };
@@ -30,6 +32,7 @@ export const LanguageCountList = ({
   anyLabel,
   anyValue,
   languageCounts,
+  areCountsLoading = false,
   selectedId,
   onSelect,
 }: LanguageCountListProps) => {
@@ -79,9 +82,13 @@ export const LanguageCountList = ({
               >
                 <span className="truncate">{label}</span>
 
-                <span className="text-muted-foreground font-mono text-[11px]">
-                  {count}
-                </span>
+                {areCountsLoading ? (
+                  <Skeleton className="h-4 min-h-4 w-3.5 min-w-3.5 rounded-sm" />
+                ) : (
+                  <span className="text-muted-foreground font-mono text-[11px]">
+                    {count}
+                  </span>
+                )}
               </CommandItem>
             );
           })}

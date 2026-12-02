@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { LabeledGroup } from "@/components/common/labeled-group";
 import { useFlashcardDueCounts } from "@/features/flashcards/api/get-flashcard-due-counts";
@@ -36,8 +36,10 @@ export const DeckPanel = ({
   const {
     data: dueCounts,
     isLoading: isDueCountsLoading,
+    isFetching: isDueCountsFetching,
     refetch: refetchDueCounts,
   } = useFlashcardDueCounts(isReverse);
+  const [isRefetchingDueCounts, setIsRefetchingDueCounts] = useState(false);
 
   const leftCounts = useMemo(
     () => getLanguagePairLeftCounts(dueCounts ?? [], practiceMode),
@@ -45,7 +47,10 @@ export const DeckPanel = ({
   );
 
   const onLanguagePairOpenChange = (open: boolean) => {
-    if (open) void refetchDueCounts();
+    if (!open) return;
+
+    setIsRefetchingDueCounts(true);
+    void refetchDueCounts().finally(() => setIsRefetchingDueCounts(false));
   };
 
   return (
@@ -68,6 +73,7 @@ export const DeckPanel = ({
           onOpenChange={onLanguagePairOpenChange}
           isLoading={isDueCountsLoading}
           pairCounts={leftCounts}
+          areCountsLoading={isRefetchingDueCounts || isDueCountsFetching}
           countLabel={t("flashcards.left")}
         />
       </LabeledGroup>

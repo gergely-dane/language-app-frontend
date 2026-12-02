@@ -30,6 +30,7 @@ type LanguagePairSelectorProps = {
   disabled?: boolean;
   isLoading?: boolean;
   pairCounts?: LanguagePair[];
+  areCountsLoading?: boolean;
   countLabel?: string;
 };
 
@@ -41,6 +42,7 @@ export const LanguagePairSelector = ({
   disabled = false,
   isLoading = false,
   pairCounts,
+  areCountsLoading = false,
   countLabel,
 }: LanguagePairSelectorProps) => {
   const [open, setOpen] = useState(false);
@@ -130,6 +132,7 @@ export const LanguagePairSelector = ({
               anyLabel={t("vocabulary.any")}
               anyValue="any-source"
               languageCounts={sourceLanguages}
+              areCountsLoading={areCountsLoading}
               selectedId={currentSourceId}
               onSelect={(id) => handleSelect("source", id)}
             />
@@ -141,6 +144,7 @@ export const LanguagePairSelector = ({
               anyLabel={t("vocabulary.any")}
               anyValue="any-translation"
               languageCounts={translationLanguages}
+              areCountsLoading={areCountsLoading}
               selectedId={currentTargetId}
               onSelect={(id) => handleSelect("translation", id)}
             />
