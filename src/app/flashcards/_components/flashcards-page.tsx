@@ -35,6 +35,7 @@ import { useLanguages } from "@/features/languages/api/get-languages";
 import { type LanguageFilterValue } from "@/features/languages/types";
 import { useGetUserSettings } from "@/features/settings/api/get-user-settings";
 import { AddEditWordDialog } from "@/features/vocabulary/components/add-edit/add-edit-word-dialog";
+import { type Translation } from "@/features/vocabulary/types";
 import { useI18n } from "@/hooks/use-i18n";
 
 export const FlashcardsPage = () => {
@@ -137,6 +138,14 @@ export const FlashcardsPage = () => {
 
   const onEditClick = () => {
     if (deck.dealtCard) setEditDialogOpen(true);
+  };
+
+  const onTranslationSaved = (translation: Translation) => {
+    const isDealtCardRetired = isReverse
+      ? translation.isReverseRetired
+      : translation.isRetired;
+
+    if (isDealtCardRetired) deck.redeal();
   };
 
   const tally = useMemo(() => {
@@ -254,6 +263,7 @@ export const FlashcardsPage = () => {
             editMode={true}
             currentTranslation={deck.flashcard.translation}
             flashcardQueryKey={deck.flashcardQueryKey}
+            onSaved={onTranslationSaved}
             onDeleted={deck.redeal}
             onProgressReset={deck.redeal}
           />

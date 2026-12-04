@@ -21,6 +21,7 @@ import { ExportButton } from "@/features/vocabulary/components/export/export-but
 import { ExportDialog } from "@/features/vocabulary/components/export/export-dialog";
 import { ImportButton } from "@/features/vocabulary/components/import/import-button";
 import { ImportDialog } from "@/features/vocabulary/components/import/import-dialog";
+import { RetireWordsMenu } from "@/features/vocabulary/components/retire-words-menu";
 import { SearchInput } from "@/features/vocabulary/components/search-input";
 import { VocabularyTable } from "@/features/vocabulary/components/table/vocabulary-table";
 import { useColumns } from "@/features/vocabulary/hooks/use-columns";
@@ -208,6 +209,10 @@ export const VocabularyPage = () => {
             >
               {t("vocabulary.selection.clear")}
             </Button>
+
+            <RetireWordsMenu
+              selectedIds={Object.keys(rowSelection).map(Number)}
+            />
 
             <Button
               variant="destructive"

@@ -14,6 +14,8 @@ export interface UpdateTranslationRequest {
   sourceLanguageId: number;
   targetLanguageId: number;
   definition?: string;
+  isRetired: boolean;
+  isReverseRetired: boolean;
 }
 
 type UseUpdateTranslationOptions = {

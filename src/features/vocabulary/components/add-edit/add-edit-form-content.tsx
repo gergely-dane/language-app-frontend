@@ -18,6 +18,7 @@ import { useTranslateWord } from "@/features/vocabulary/api/translate-word";
 import { useUpdateTranslation } from "@/features/vocabulary/api/update-translation";
 import { InlineTagInput } from "@/features/vocabulary/components/add-edit/inline-tag-input";
 import { ResetProgressButton } from "@/features/vocabulary/components/add-edit/reset-progress-button";
+import { RetireCheckboxes } from "@/features/vocabulary/components/add-edit/retire-checkboxes";
 import { ImportDropzone } from "@/features/vocabulary/components/import/import-dropzone";
 import {
   LAST_ADDED_SOURCE_LANGUAGE_KEY,
@@ -42,6 +43,7 @@ type AddEditFormContentProps = {
   onClose: () => void;
   currentTranslation?: Translation;
   flashcardQueryKey?: readonly unknown[];
+  onSaved?: (translation: Translation) => void;
   onDeleted?: () => void;
   onProgressReset?: () => void;
 };
@@ -51,6 +53,7 @@ export const AddEditFormContent = ({
   onClose,
   currentTranslation,
   flashcardQueryKey,
+  onSaved,
   onDeleted,
   onProgressReset,
 }: AddEditFormContentProps) => {
@@ -107,6 +110,12 @@ export const AddEditFormContent = ({
     currentTranslation?.definition || "",
   );
   const [knowledgeLevel, setKnowledgeLevel] = useState<number[]>([0]);
+  const [isRetired, setIsRetired] = useState(
+    currentTranslation?.isRetired ?? false,
+  );
+  const [isReverseRetired, setIsReverseRetired] = useState(
+    currentTranslation?.isReverseRetired ?? false,
+  );
   const [tab, setTab] = useState("addWord");
 
   const showImportTab = !editMode && isMobile;
@@ -128,6 +137,8 @@ export const AddEditFormContent = ({
     setTranslationList([]);
     setDefinition("");
     setKnowledgeLevel([0]);
+    setIsRetired(false);
+    setIsReverseRetired(false);
   };
 
   const handleLanguageChange = (
@@ -177,11 +188,14 @@ export const AddEditFormContent = ({
       sourceLanguageId: effectiveSourceLanguageId,
       targetLanguageId: effectiveTargetLanguageId,
       definition,
+      isRetired,
+      isReverseRetired,
     };
 
     try {
       if (editMode) {
-        await updateTranslation.mutateAsync(payload);
+        const updatedTranslation = await updateTranslation.mutateAsync(payload);
+        onSaved?.(updatedTranslation);
       } else {
         await createTranslation.mutateAsync({
           ...payload,
@@ -427,6 +441,13 @@ export const AddEditFormContent = ({
               </div>
             </div>
           )}
+
+          <RetireCheckboxes
+            isRetired={isRetired}
+            isReverseRetired={isReverseRetired}
+            onRetiredChange={setIsRetired}
+            onReverseRetiredChange={setIsReverseRetired}
+          />
 
           <div className="relative mt-4 flex">
             <Button

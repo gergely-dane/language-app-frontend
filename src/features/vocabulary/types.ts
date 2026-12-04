@@ -3,6 +3,7 @@ import { z } from "zod";
 import type {
   EXPORT_FORMAT,
   EXPORT_SCOPE,
+  FLASHCARD_DIRECTION,
 } from "@/features/vocabulary/constants";
 import { baseEntitySchema } from "@/types";
 
@@ -19,13 +20,15 @@ export const translationSchema = baseEntitySchema.extend({
   sourceLanguageId: z.number(),
   targetLanguageId: z.number(),
   definition: z.string().nullish(),
+  isRetired: z.boolean(),
+  isReverseRetired: z.boolean(),
 });
 
 export const translationListItemSchema = translationSchema.extend({
   nextReviewDate: z.string().nullish(),
   reverseNextReviewDate: z.string().nullish(),
-  isRetired: z.boolean(),
-  isReverseRetired: z.boolean(),
+  isIntervalRetired: z.boolean(),
+  isReverseIntervalRetired: z.boolean(),
 });
 
 export type Word = z.infer<typeof wordSchema>;
@@ -37,6 +40,9 @@ export type TranslationListItem = z.infer<typeof translationListItemSchema>;
 export type ExportFormat = (typeof EXPORT_FORMAT)[keyof typeof EXPORT_FORMAT];
 
 export type ExportScope = (typeof EXPORT_SCOPE)[keyof typeof EXPORT_SCOPE];
+
+export type FlashcardDirection =
+  (typeof FLASHCARD_DIRECTION)[keyof typeof FLASHCARD_DIRECTION];
 
 export type ExportFilter = {
   search: string;

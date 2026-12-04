@@ -64,7 +64,9 @@
     "due": "Due",
     "exactDate": "Next review on {date}",
     "retired": "Retired",
-    "retiredTooltip": "Retired by your Retire Well-Known Cards setting. Would be due on {date}."
+    "retiredTooltip": "Retired by your Retire Well-Known Cards setting. Would be due on {date}.",
+    "retiredManuallyTooltip": "Retired manually. Would be due on {date}.",
+    "retiredManuallyNewTooltip": "Retired manually before its first review."
   },
   "noLanguagesFound": "No languages found.",
   "noResults": "No results.",
@@ -77,6 +79,23 @@
     "confirm": "Reset",
     "success": "Progress reset successfully",
     "error": "Error resetting progress"
+  },
+  "retire": {
+    "title": "Retire",
+    "tooltip": "Retired cards stop coming up in flashcards and are left out of due counts.",
+    "retireOptions": {
+      "normal": "Retire normal",
+      "reverse": "Retire reverse",
+      "both": "Retire both"
+    },
+    "unretireOptions": {
+      "normal": "Unretire normal",
+      "reverse": "Unretire reverse",
+      "both": "Unretire both"
+    },
+    "retiredSuccess": "Retired {count, plural, one {# word} other {# words}}",
+    "unretiredSuccess": "Unretired {count, plural, one {# word} other {# words}}",
+    "error": "Could not update the selected words"
   },
   "searchForAWord": "Search for a word...",
   "selection": {

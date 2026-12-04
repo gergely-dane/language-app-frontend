@@ -9,6 +9,7 @@ type AddEditWordDialogProps = {
   editMode?: boolean;
   currentTranslation?: Translation;
   flashcardQueryKey?: readonly unknown[];
+  onSaved?: (translation: Translation) => void;
   onDeleted?: () => void;
   onProgressReset?: () => void;
 };
@@ -19,6 +20,7 @@ export const AddEditWordDialog = ({
   editMode = false,
   currentTranslation,
   flashcardQueryKey,
+  onSaved,
   onDeleted,
   onProgressReset,
 }: AddEditWordDialogProps) => {
@@ -34,6 +36,7 @@ export const AddEditWordDialog = ({
           onClose={() => onOpenChange(false)}
           currentTranslation={currentTranslation}
           flashcardQueryKey={flashcardQueryKey}
+          onSaved={onSaved}
           onDeleted={onDeleted}
           onProgressReset={onProgressReset}
         />

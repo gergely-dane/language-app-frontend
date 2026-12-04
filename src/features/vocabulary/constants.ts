@@ -45,6 +45,18 @@ export const EXPORT_FORMAT_OPTIONS = [
   },
 ] as const;
 
+export const FLASHCARD_DIRECTION = {
+  Both: 0,
+  Normal: 1,
+  Reverse: 2,
+} as const;
+
+export const RETIRE_DIRECTION_OPTIONS = [
+  { value: FLASHCARD_DIRECTION.Normal, label: "normal" },
+  { value: FLASHCARD_DIRECTION.Reverse, label: "reverse" },
+  { value: FLASHCARD_DIRECTION.Both, label: "both" },
+] as const;
+
 export const EXPORT_SCOPE = {
   Selected: "selected",
   Filtered: "filtered",
