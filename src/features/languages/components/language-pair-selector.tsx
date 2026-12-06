@@ -1,9 +1,10 @@
 "use client";
 
-import { IconArrowNarrowRight, IconSelector } from "@tabler/icons-react";
+import { IconArrowNarrowRight } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { OptionList } from "@/components/common/option-list";
+import { OptionSelectTrigger } from "@/components/common/option-select-trigger";
 import {
   Popover,
   PopoverContent,
@@ -12,12 +13,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguagePairs } from "@/features/languages/api/get-language-pairs";
 import { useLanguages } from "@/features/languages/api/get-languages";
-import { LanguageCountList } from "@/features/languages/components/language-count-list";
 import {
   type LanguageFilterValue,
   type LanguagePair,
 } from "@/features/languages/types";
-import { getLanguageOptions } from "@/features/languages/utils";
+import {
+  getLanguageOptions,
+  getLanguageSelectOptions,
+  parseLanguageSelectValue,
+  toLanguageSelectValue,
+} from "@/features/languages/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { useIsMobileScreen } from "@/hooks/use-is-mobile-screen";
 import { cn } from "@/lib/utils";
@@ -59,16 +64,34 @@ export const LanguagePairSelector = ({
   const currentSourceId = value?.sourceLanguageId || null;
   const currentTargetId = value?.targetLanguageId || null;
 
-  const sourceLanguages = useMemo(
+  const sourceOptions = useMemo(
     () =>
-      getLanguageOptions(languagePairs, "source", currentTargetId, pairCounts),
-    [languagePairs, currentTargetId, pairCounts],
+      getLanguageSelectOptions(
+        getLanguageOptions(
+          languagePairs,
+          "source",
+          currentTargetId,
+          pairCounts,
+        ),
+        getLanguageString,
+        t("vocabulary.any"),
+      ),
+    [languagePairs, currentTargetId, pairCounts, getLanguageString, t],
   );
 
-  const translationLanguages = useMemo(
+  const targetOptions = useMemo(
     () =>
-      getLanguageOptions(languagePairs, "target", currentSourceId, pairCounts),
-    [languagePairs, currentSourceId, pairCounts],
+      getLanguageSelectOptions(
+        getLanguageOptions(
+          languagePairs,
+          "target",
+          currentSourceId,
+          pairCounts,
+        ),
+        getLanguageString,
+        t("vocabulary.any"),
+      ),
+    [languagePairs, currentSourceId, pairCounts, getLanguageString, t],
   );
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -76,10 +99,12 @@ export const LanguagePairSelector = ({
     onOpenChange?.(newOpen);
   };
 
-  const handleSelect = (type: "source" | "translation", id: number | null) => {
+  const handleSelect = (side: "source" | "target", selected: string) => {
+    const id = parseLanguageSelectValue(selected);
+
     onChange({
-      sourceLanguageId: type === "source" ? id : currentSourceId,
-      targetLanguageId: type === "translation" ? id : currentTargetId,
+      sourceLanguageId: side === "source" ? id : currentSourceId,
+      targetLanguageId: side === "target" ? id : currentTargetId,
     });
   };
 
@@ -93,60 +118,60 @@ export const LanguagePairSelector = ({
     <div className={className}>
       <Popover onOpenChange={handleOpenChange} open={open}>
         <PopoverTrigger asChild disabled={disabled}>
-          <Button
-            className="w-full justify-between gap-1 font-normal [&>[data-slot=button-content]]:w-full [&>[data-slot=button-content]]:justify-between"
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-          >
-            <div className="flex items-center gap-2 truncate">
-              <p className="truncate">
-                {currentSourceId
-                  ? getLanguageString(currentSourceId)
-                  : t("vocabulary.any")}
-              </p>
+          <OptionSelectTrigger isOpen={open}>
+            <span className="truncate">
+              {currentSourceId
+                ? getLanguageString(currentSourceId)
+                : t("vocabulary.any")}
+            </span>
 
-              <IconArrowNarrowRight className="mt-0.5 shrink-0" />
+            <IconArrowNarrowRight className="mt-0.5 shrink-0" />
 
-              <p className="truncate">
-                {currentTargetId
-                  ? getLanguageString(currentTargetId)
-                  : t("vocabulary.any")}
-              </p>
-            </div>
-
-            <IconSelector className="shrink-0 opacity-50" />
-          </Button>
+            <span className="truncate">
+              {currentTargetId
+                ? getLanguageString(currentTargetId)
+                : t("vocabulary.any")}
+            </span>
+          </OptionSelectTrigger>
         </PopoverTrigger>
 
         <PopoverContent
           className="w-[300px] p-0"
           align="start"
-          onOpenAutoFocus={(e) => isMobile && e.preventDefault()}
+          onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <div className="flex flex-row divide-x">
-            <LanguageCountList
+            <OptionList
               className="flex-1 rounded-r-none"
-              heading={t("general.from")}
-              countLabel={columnCountLabel}
-              anyLabel={t("vocabulary.any")}
-              anyValue="any-source"
-              languageCounts={sourceLanguages}
+              groups={[
+                {
+                  heading: t("general.from"),
+                  countLabel: columnCountLabel,
+                  options: sourceOptions,
+                },
+              ]}
+              searchPlaceholder={t("general.search")}
+              emptyText={t("vocabulary.noLanguagesFound")}
               areCountsLoading={areCountsLoading}
-              selectedId={currentSourceId}
-              onSelect={(id) => handleSelect("source", id)}
+              selectedValue={toLanguageSelectValue(currentSourceId)}
+              onSelect={(selected) => handleSelect("source", selected)}
+              autoFocusTarget={isMobile ? "list" : "search"}
             />
 
-            <LanguageCountList
+            <OptionList
               className="flex-1"
-              heading={t("general.to")}
-              countLabel={columnCountLabel}
-              anyLabel={t("vocabulary.any")}
-              anyValue="any-translation"
-              languageCounts={translationLanguages}
+              groups={[
+                {
+                  heading: t("general.to"),
+                  countLabel: columnCountLabel,
+                  options: targetOptions,
+                },
+              ]}
+              searchPlaceholder={t("general.search")}
+              emptyText={t("vocabulary.noLanguagesFound")}
               areCountsLoading={areCountsLoading}
-              selectedId={currentTargetId}
-              onSelect={(id) => handleSelect("translation", id)}
+              selectedValue={toLanguageSelectValue(currentTargetId)}
+              onSelect={(selected) => handleSelect("target", selected)}
             />
           </div>
         </PopoverContent>

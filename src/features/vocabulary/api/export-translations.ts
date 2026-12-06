@@ -1,16 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { type ExportFormat } from "@/features/vocabulary/types";
+import {
+  type ExportFormat,
+  type TranslationFilter,
+} from "@/features/vocabulary/types";
 import { apiClient } from "@/lib/api-client";
 
-interface ExportTranslationsRequest {
+type ExportTranslationsRequest = Partial<TranslationFilter> & {
   format: ExportFormat;
   ids?: number[];
-  search?: string;
-  sourceLanguageId?: number | null;
-  targetLanguageId?: number | null;
-}
+};
 
 export const useExportTranslations = () =>
   useMutation({

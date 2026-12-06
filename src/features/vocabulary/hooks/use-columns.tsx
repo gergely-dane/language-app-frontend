@@ -8,6 +8,7 @@ import {
   DefinitionCell,
   EditCell,
   NextReviewCell,
+  RetireCell,
   SelectCell,
   TranslationsCell,
   WordCell,
@@ -19,14 +20,25 @@ import {
   TranslationsHeader,
   WordHeader,
 } from "@/features/vocabulary/components/table/column-headers";
+import { COLUMN_CLASS_NAMES } from "@/features/vocabulary/constants";
 import type {
   Translation,
   TranslationListItem,
 } from "@/features/vocabulary/types";
 
-export const useColumns = (
-  onEdit: (translation: Translation) => void,
-): ColumnDef<TranslationListItem>[] => {
+type UseColumnsOptions = {
+  onEdit: (translation: Translation) => void;
+  search: string;
+  isSourceLanguageFixed: boolean;
+  isTargetLanguageFixed: boolean;
+};
+
+export const useColumns = ({
+  onEdit,
+  search,
+  isSourceLanguageFixed,
+  isTargetLanguageFixed,
+}: UseColumnsOptions): ColumnDef<TranslationListItem>[] => {
   return useMemo(
     () => [
       {
@@ -34,7 +46,7 @@ export const useColumns = (
         header: SelectHeader,
         cell: SelectCell,
         meta: {
-          className: "w-10",
+          className: COLUMN_CLASS_NAMES.select,
         },
       },
       {
@@ -42,17 +54,30 @@ export const useColumns = (
         accessorFn: (tr) => tr.words?.[0]?.word,
         header: WordHeader,
         filterFn: "includesString",
-        cell: WordCell,
+        cell: (context) => (
+          <WordCell
+            {...context}
+            search={search}
+            isLanguageHidden={isSourceLanguageFixed}
+          />
+        ),
         meta: {
-          className: "w-1/2 md:w-1/3",
+          className: COLUMN_CLASS_NAMES.word,
         },
       },
       {
         accessorKey: "translations",
+        enableSorting: false,
         header: TranslationsHeader,
-        cell: TranslationsCell,
+        cell: (context) => (
+          <TranslationsCell
+            {...context}
+            search={search}
+            isLanguageHidden={isTargetLanguageFixed}
+          />
+        ),
         meta: {
-          className: "w-1/2 md:w-1/3",
+          className: COLUMN_CLASS_NAMES.translations,
         },
       },
       {
@@ -60,7 +85,7 @@ export const useColumns = (
         header: NextReviewHeader,
         cell: NextReviewCell,
         meta: {
-          className: "w-1/4",
+          className: COLUMN_CLASS_NAMES.nextReview,
         },
       },
       {
@@ -68,24 +93,34 @@ export const useColumns = (
         header: AddedOnHeader,
         cell: AddedOnCell,
         meta: {
-          className: "w-1/5",
+          className: COLUMN_CLASS_NAMES.createdAt,
         },
       },
       {
         id: "definition",
+        enableSorting: false,
         cell: DefinitionCell,
         meta: {
-          className: "w-11 pr-0",
+          className: COLUMN_CLASS_NAMES.definition,
+        },
+      },
+      {
+        id: "retire",
+        enableSorting: false,
+        cell: RetireCell,
+        meta: {
+          className: COLUMN_CLASS_NAMES.retire,
         },
       },
       {
         id: "edit",
+        enableSorting: false,
         cell: (context) => <EditCell {...context} onEdit={onEdit} />,
         meta: {
-          className: "w-14",
+          className: COLUMN_CLASS_NAMES.edit,
         },
       },
     ],
-    [onEdit],
+    [isSourceLanguageFixed, isTargetLanguageFixed, onEdit, search],
   );
 };

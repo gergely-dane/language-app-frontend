@@ -55,12 +55,12 @@
   --primary-muted: oklch(from var(--primary) calc(l + 0.25) c h);
   --primary-foreground: oklch(0.985 0 0);
   --primary-muted-foreground: oklch(from var(--primary) calc(l - 0.2) c h);
-  --card: oklch(from var(--background) calc(l + 0.03) c h);
-  --card-foreground: oklch(from var(--foreground) calc(l - 0.03) c h);
+  --card: oklab(from var(--background) calc(l + 0.03) a b);
+  --card-foreground: oklab(from var(--foreground) calc(l - 0.03) a b);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --secondary-foreground: var(--foreground);
-  --accent: oklch(from var(--muted) calc(l + 0.07) c h);
+  --accent: oklab(from var(--muted) calc(l + 0.07) a b);
   --accent-foreground: var(--foreground);
   --border: var(--muted);
   --input: var(--muted);
@@ -70,7 +70,7 @@
   --background: #f2f2ed;
   --foreground: #21252f;
   --flashcard-outline: oklch(from var(--primary) calc(l - 0.2) c h);
-  --muted: oklch(from var(--background) calc(l - 0.08) c h);
+  --muted: oklab(from var(--background) calc(l - 0.08) a b);
   --muted-foreground: #646876;
   --destructive: #bb3f2e;
   --success: #27793d;
@@ -94,9 +94,9 @@
   --foreground: #e9e7df;
   --flashcard-outline: oklch(from var(--primary) calc(l + 0.32) c h);
   --secondary: #22232c;
-  --muted: oklch(from var(--background) calc(l + 0.08) c h);
+  --muted: oklab(from var(--background) calc(l + 0.08) a b);
   --muted-foreground: #a3a5ae;
-  --accent: oklch(from var(--background) calc(l + 0.05) c h);
+  --accent: oklab(from var(--background) calc(l + 0.05) a b);
   --destructive: #e17a69;
   --success: #66b47c;
   --chart-1: oklch(0.488 0.243 264.376);

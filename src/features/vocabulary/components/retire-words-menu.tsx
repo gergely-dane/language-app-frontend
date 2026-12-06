@@ -1,19 +1,25 @@
 "use client";
 
 import { IconArchive, IconChevronDown } from "@tabler/icons-react";
-import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAlert } from "@/context/alert-context";
 import { useRetireTranslationsBulk } from "@/features/vocabulary/api/retire-translations-bulk";
 import { RetireMenuSection } from "@/features/vocabulary/components/retire-menu-section";
-import { type FlashcardDirection } from "@/features/vocabulary/types";
+import {
+  FLASHCARD_DIRECTION,
+  RETIRE_DIRECTION_OPTIONS,
+} from "@/features/vocabulary/constants";
+import {
+  type FlashcardDirection,
+  type RetireTranslationsBulkResponse,
+} from "@/features/vocabulary/types";
+import { getRetireChangeSummary } from "@/features/vocabulary/utils";
 import { useI18n } from "@/hooks/use-i18n";
 
 type RetireWordsMenuProps = {
@@ -24,37 +30,94 @@ export const RetireWordsMenu = ({ selectedIds }: RetireWordsMenuProps) => {
   const t = useI18n();
   const { showAlert } = useAlert();
   const retireTranslationsBulk = useRetireTranslationsBulk();
-  const [open, setOpen] = useState(false);
+
+  const showError = () =>
+    showAlert({ title: t("vocabulary.retire.error"), variant: "destructive" });
+
+  const undo = (
+    changed: RetireTranslationsBulkResponse,
+    isRetired: boolean,
+  ) => {
+    const requests = [
+      { ids: changed.normalIds, direction: FLASHCARD_DIRECTION.Normal },
+      { ids: changed.reverseIds, direction: FLASHCARD_DIRECTION.Reverse },
+    ].filter((request) => request.ids.length > 0);
+
+    Promise.all(
+      requests.map((request) =>
+        retireTranslationsBulk.mutateAsync({
+          ...request,
+          isRetired: !isRetired,
+        }),
+      ),
+    ).catch(showError);
+  };
+
+  const getSuccessTitle = (
+    changed: RetireTranslationsBulkResponse,
+    isRetired: boolean,
+  ) => {
+    const { direction, wordCount, cardCount, isMixed } =
+      getRetireChangeSummary(changed);
+
+    if (direction === null) {
+      return t(
+        isRetired
+          ? "vocabulary.retire.retiredNothing"
+          : "vocabulary.retire.unretiredNothing",
+      );
+    }
+
+    if (isMixed) {
+      return t(
+        isRetired
+          ? "vocabulary.retire.retiredCardsSuccess"
+          : "vocabulary.retire.unretiredCardsSuccess",
+        { cards: cardCount, count: wordCount },
+      );
+    }
+
+    return t(
+      isRetired
+        ? "vocabulary.retire.retiredSuccess"
+        : "vocabulary.retire.unretiredSuccess",
+      {
+        count: wordCount,
+        direction:
+          RETIRE_DIRECTION_OPTIONS.find((option) => option.value === direction)
+            ?.label ?? "",
+      },
+    );
+  };
 
   const setRetired = (direction: FlashcardDirection, isRetired: boolean) => {
-    setOpen(false);
-
     retireTranslationsBulk.mutate(
       { ids: selectedIds, direction, isRetired },
       {
-        onSuccess: () => {
+        onSuccess: (changed) => {
+          const hasChanges =
+            changed.normalIds.length > 0 || changed.reverseIds.length > 0;
+
           showAlert({
-            title: t(
-              isRetired
-                ? "vocabulary.retire.retiredSuccess"
-                : "vocabulary.retire.unretiredSuccess",
-              { count: selectedIds.length },
-            ),
+            title: getSuccessTitle(changed, isRetired),
+            variant: "neutral",
+            icon: IconArchive,
+            action: hasChanges
+              ? {
+                  label: t("general.undo"),
+                  onClick: () => undo(changed, isRetired),
+                }
+              : undefined,
           });
         },
-        onError: () => {
-          showAlert({
-            title: t("vocabulary.retire.error"),
-            variant: "destructive",
-          });
-        },
+        onError: showError,
       },
     );
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
           size="sm"
@@ -64,21 +127,19 @@ export const RetireWordsMenu = ({ selectedIds }: RetireWordsMenuProps) => {
           {t("vocabulary.retire.title")}
           <IconChevronDown className="size-3.5 opacity-50" />
         </Button>
-      </PopoverTrigger>
+      </DropdownMenuTrigger>
 
-      <PopoverContent className="w-44 p-1.5" align="end">
+      <DropdownMenuContent align="end">
         <RetireMenuSection
           isRetired
           onSelect={(direction) => setRetired(direction, true)}
         />
 
-        <Separator className="my-1.5" />
-
         <RetireMenuSection
           isRetired={false}
           onSelect={(direction) => setRetired(direction, false)}
         />
-      </PopoverContent>
-    </Popover>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

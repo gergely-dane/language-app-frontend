@@ -1,30 +1,15 @@
 "use client";
 
-import { IconSelector } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Skeleton } from "@/components/ui/skeleton";
+import { OptionSelect } from "@/components/common/option-select";
 import { useLanguagePairs } from "@/features/languages/api/get-language-pairs";
 import { useLanguages } from "@/features/languages/api/get-languages";
 import { type Language } from "@/features/languages/types";
 import { useI18n } from "@/hooks/use-i18n";
 import { useIsMobileScreen } from "@/hooks/use-is-mobile-screen";
 import { cn } from "@/lib/utils";
+import { type SelectOptionGroup } from "@/types";
 
 type LanguageSelectorProps = {
   value: Language | null;
@@ -48,9 +33,7 @@ export const LanguageSelector = ({
   } = useLanguages();
   const { data: languagePairs } = useLanguagePairs();
 
-  const [open, setOpen] = useState(false);
-
-  const { usedLanguages, otherLanguages } = useMemo(() => {
+  const groups = useMemo<SelectOptionGroup[]>(() => {
     const counts = new Map<number, number>();
     for (const pair of languagePairs || []) {
       const id =
@@ -60,6 +43,11 @@ export const LanguageSelector = ({
 
     const byName = (a: Language, b: Language) =>
       getLanguageName(a).localeCompare(getLanguageName(b));
+    const toOption = (language: Language) => ({
+      value: String(language.id),
+      label: getLanguageName(language),
+      keywords: [language.englishName, language.nativeName],
+    });
 
     const used = (languages || [])
       .filter((lang) => counts.has(lang.id))
@@ -68,104 +56,41 @@ export const LanguageSelector = ({
       .filter((lang) => !counts.has(lang.id))
       .sort(byName);
 
-    return { usedLanguages: used, otherLanguages: other };
-  }, [languages, languagePairs, role, getLanguageName]);
+    if (!used.length) return [{ options: other.map(toOption) }];
 
-  const renderLanguageItem = (language: Language) => (
-    <CommandItem
-      key={language.id}
-      value={getLanguageName(language)}
-      keywords={[language.englishName, language.nativeName]}
-      className={cn(
-        value?.id === language.id &&
-          "text-primary data-[selected=true]:text-primary",
-      )}
-      onSelect={() => {
-        onChange(language);
-        setOpen(false);
-      }}
-    >
-      {getLanguageName(language)}
-    </CommandItem>
-  );
-
-  if (isLanguagesLoading) {
-    return (
-      <Skeleton className={cn("h-9 min-h-9 shrink-0 rounded-md", className)} />
-    );
-  }
+    return [
+      { heading: t("vocabulary.mostUsed"), options: used.map(toOption) },
+      { heading: t("vocabulary.allLanguages"), options: other.map(toOption) },
+    ];
+  }, [languages, languagePairs, role, getLanguageName, t]);
 
   return (
-    <div>
-      <Popover onOpenChange={setOpen} open={open}>
-        <PopoverTrigger asChild>
-          <Button
-            className={cn(
-              "font-normal [&>[data-slot=button-content]]:w-full [&>[data-slot=button-content]]:justify-between",
-              className,
-            )}
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-          >
-            <p>
-              {value
-                ? !isMobile
-                  ? getLanguageName(value)
-                  : value.code.toUpperCase()
-                : t("vocabulary.selectLanguage")}
-            </p>
-
-            <IconSelector className="opacity-50" />
-          </Button>
-        </PopoverTrigger>
-
-        <PopoverContent
-          className="w-fit p-0"
-          onOpenAutoFocus={(e) => isMobile && e.preventDefault()}
-        >
-          <Command>
-            <CommandInput
-              className="w-20 lg:w-30"
-              placeholder={
-                !isMobile
-                  ? t("vocabulary.searchLanguages")
-                  : t("general.search")
-              }
-            />
-
-            <CommandList>
-              <CommandEmpty>{t("vocabulary.noLanguagesFound")}</CommandEmpty>
-              {usedLanguages.length > 0 && (
-                <CommandGroup
-                  heading={t("vocabulary.mostUsed")}
-                  className="pb-0 [&_[cmdk-group-heading]]:pb-0 [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase"
-                >
-                  {usedLanguages.map(renderLanguageItem)}
-                </CommandGroup>
-              )}
-
-              {usedLanguages.length > 0 && otherLanguages.length > 0 && (
-                <CommandSeparator />
-              )}
-
-              <CommandGroup
-                heading={
-                  usedLanguages.length > 0
-                    ? t("vocabulary.allLanguages")
-                    : undefined
-                }
-                className={cn(
-                  "[&_[cmdk-group-heading]]:pb-0 [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase",
-                  usedLanguages.length > 0 && "pt-0",
-                )}
-              >
-                {otherLanguages.map(renderLanguageItem)}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <OptionSelect
+      className={className}
+      contentClassName="w-48"
+      skeletonClassName={cn("min-w-0 shrink-0", className)}
+      isLoading={isLanguagesLoading}
+      label={
+        <span className="truncate">
+          {value
+            ? !isMobile
+              ? getLanguageName(value)
+              : value.code.toUpperCase()
+            : t("vocabulary.selectLanguage")}
+        </span>
+      }
+      groups={groups}
+      searchPlaceholder={
+        !isMobile ? t("vocabulary.searchLanguages") : t("general.search")
+      }
+      emptyText={t("vocabulary.noLanguagesFound")}
+      selectedValue={value ? String(value.id) : null}
+      onSelect={(selected) =>
+        onChange(
+          languages?.find((language) => String(language.id) === selected) ??
+            null,
+        )
+      }
+    />
   );
 };

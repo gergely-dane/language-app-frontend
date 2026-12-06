@@ -2,9 +2,12 @@
 
 import { IconFileSpreadsheet } from "@tabler/icons-react";
 import { useState } from "react";
-import { useDropzone } from "react-dropzone";
+import { ErrorCode, useDropzone } from "react-dropzone";
 
-import { ALLOWED_IMPORT_EXTENSIONS } from "@/features/vocabulary/constants";
+import {
+  ALLOWED_IMPORT_EXTENSIONS,
+  MAX_IMPORT_FILE_SIZE_BYTES,
+} from "@/features/vocabulary/constants";
 import { useI18n } from "@/hooks/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +24,7 @@ export const ImportDropzone = ({
 }: ImportDropzoneProps) => {
   const t = useI18n();
 
-  const [fileNotAllowed, setFileNotAllowed] = useState(false);
+  const [rejectionError, setRejectionError] = useState<string | null>(null);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: false,
@@ -33,26 +36,33 @@ export const ImportDropzone = ({
         ".xlsx",
       ],
     },
-    maxSize: 1024 * 1024,
-    onDropRejected: () => {
-      setFileNotAllowed(true);
-      setTimeout(() => {
-        setFileNotAllowed(false);
-      }, 3000);
+    maxSize: MAX_IMPORT_FILE_SIZE_BYTES,
+    onDropRejected: (rejections) => {
+      const code = String(rejections[0]?.errors[0]?.code);
+      setRejectionError(
+        code === String(ErrorCode.FileTooLarge)
+          ? t("vocabulary.import.errors.tooLarge")
+          : code === String(ErrorCode.TooManyFiles)
+            ? t("vocabulary.import.errors.tooMany")
+            : t("vocabulary.import.errors.invalidType", {
+                formats: ALLOWED_IMPORT_EXTENSIONS.join(", "),
+              }),
+      );
     },
     onDropAccepted(files) {
+      setRejectionError(null);
       onChange(files[0]);
     },
   });
 
   return (
-    <div className={cn("flex items-center justify-center", className)}>
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <div
         {...getRootProps()}
         className={cn(
-          "flex w-full cursor-pointer flex-col items-center justify-center self-stretch rounded-md border border-2 border-dashed transition-colors duration-200",
+          "flex min-h-0 w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-md border border-2 border-dashed transition-colors duration-200",
           isDragActive ? "border-primary bg-primary/15" : "",
-          fileNotAllowed ? "border-destructive/50 bg-destructive/10" : "",
+          rejectionError ? "border-destructive/50 bg-destructive/10" : "",
         )}
       >
         {!file ? (
@@ -87,12 +97,7 @@ export const ImportDropzone = ({
                 <p className="ml-1">{t("vocabulary.toUpload")}</p>
               </div>
 
-              <div
-                className={cn(
-                  "text-muted-foreground/70 text-center text-sm transition-colors duration-200",
-                  fileNotAllowed ? "text-destructive/70" : "",
-                )}
-              >
+              <div className="text-muted-foreground text-center text-sm">
                 <p>
                   {t("vocabulary.acceptedFormats")}{" "}
                   {ALLOWED_IMPORT_EXTENSIONS.join(", ")}
@@ -139,6 +144,12 @@ export const ImportDropzone = ({
           </div>
         )}
       </div>
+
+      {rejectionError && (
+        <p className="text-destructive text-sm" role="alert">
+          {rejectionError}
+        </p>
+      )}
     </div>
   );
 };

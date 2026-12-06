@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ImportDropzone } from "@/features/vocabulary/components/import/import-dropzone";
+import { ImportLayoutHelp } from "@/features/vocabulary/components/import/import-layout-help";
 import { useImportFile } from "@/features/vocabulary/hooks/use-import-file";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -30,6 +31,8 @@ export const ImportFormContent = ({ onClose }: ImportFormContentProps) => {
           {t("vocabulary.import.description")}
         </DialogDescription>
       </DialogHeader>
+
+      <ImportLayoutHelp />
 
       <ImportDropzone className="h-57" file={file} onChange={setFile} />
 

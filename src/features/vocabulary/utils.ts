@@ -1,15 +1,33 @@
+import { type SortDirection } from "@tanstack/react-table";
+
 import { APP_NAME } from "@/constants";
 import {
+  COLUMN_CLASS_NAMES,
+  DEFAULT_SORT_COLUMN,
   EXPORT_FORMAT_EXTENSIONS,
   EXPORT_SCOPE,
+  FLASHCARD_DIRECTION,
+  IMPORT_TEMPLATE_HEADER,
+  IMPORT_TEMPLATE_ROWS,
   MAX_TAG_LENGTH,
   MAX_TAGS,
+  MOBILE_HIDDEN_COLUMNS,
+  SORTABLE_COLUMNS,
+  TRANSLATION_STATUS_OPTIONS,
+  URL_PARAM,
 } from "@/features/vocabulary/constants";
 import {
+  type CardStatus,
   type ExportFormat,
   type ExportScope,
+  type FlashcardDirection,
+  type RetireTranslationsBulkResponse,
   storedLanguageIdSchema,
+  type TranslationListItem,
+  type VocabularyFilterState,
+  vocabularyUrlStateSchema,
 } from "@/features/vocabulary/types";
+import { cn } from "@/lib/utils";
 
 const parseTagParts = (value: string, existingTags: string[]): string[] => {
   const parts = value
@@ -25,6 +43,19 @@ export const parseTagInput = (
   existingTags: string[],
 ): string[] =>
   [...existingTags, ...parseTagParts(value, existingTags)].slice(0, MAX_TAGS);
+
+export const addTagsKeepingOverflow = (
+  value: string,
+  existingTags: string[],
+): { tags: string[]; overflow: string } => {
+  const parts = parseTagParts(value, existingTags);
+  const capacity = Math.max(0, MAX_TAGS - existingTags.length);
+
+  return {
+    tags: [...existingTags, ...parts.slice(0, capacity)],
+    overflow: parts.slice(capacity).join(", "),
+  };
+};
 
 export const replaceTagAt = (
   tags: string[],
@@ -134,3 +165,197 @@ export const getPaginationItems = (
     totalPages,
   ];
 };
+
+export const parseVocabularyUrlState = (
+  searchParams: URLSearchParams,
+): VocabularyFilterState =>
+  vocabularyUrlStateSchema.parse({
+    page: searchParams.get(URL_PARAM.Page) ?? undefined,
+    search: searchParams.get(URL_PARAM.Search) ?? undefined,
+    sourceLanguageId: searchParams.get(URL_PARAM.SourceLanguage) ?? undefined,
+    targetLanguageId: searchParams.get(URL_PARAM.TargetLanguage) ?? undefined,
+    status: searchParams.get(URL_PARAM.Status) ?? undefined,
+    sortBy: searchParams.get(URL_PARAM.Sort) ?? undefined,
+    sortAscending: searchParams.get(URL_PARAM.Order) ?? undefined,
+  });
+
+export const serializeVocabularyUrlState = (
+  state: VocabularyFilterState,
+): URLSearchParams => {
+  const params = new URLSearchParams();
+  const statusLabel = TRANSLATION_STATUS_OPTIONS.find(
+    (option) => option.value === state.status,
+  )?.label;
+
+  if (state.search.trim()) params.set(URL_PARAM.Search, state.search.trim());
+  if (state.sourceLanguageId)
+    params.set(URL_PARAM.SourceLanguage, String(state.sourceLanguageId));
+  if (state.targetLanguageId)
+    params.set(URL_PARAM.TargetLanguage, String(state.targetLanguageId));
+  if (statusLabel) params.set(URL_PARAM.Status, statusLabel);
+  if (state.sortBy !== DEFAULT_SORT_COLUMN || state.sortAscending) {
+    params.set(URL_PARAM.Sort, state.sortBy);
+    params.set(URL_PARAM.Order, state.sortAscending ? "asc" : "desc");
+  }
+  if (state.page > 1) params.set(URL_PARAM.Page, String(state.page));
+
+  return params;
+};
+
+export const getCardStatus = (
+  nextReviewDate: string | null | undefined,
+  isRetired: boolean,
+  now: Date,
+): CardStatus => {
+  if (isRetired) return "retired";
+  if (!nextReviewDate) return "new";
+  return new Date(nextReviewDate) <= now ? "due" : "scheduled";
+};
+
+const foldForSearch = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+export const splitByMatch = (
+  text: string,
+  query: string,
+): { text: string; isMatch: boolean }[] => {
+  const foldedQuery = foldForSearch(query.trim());
+  if (!foldedQuery) return [{ text, isMatch: false }];
+
+  const characters = Array.from(text);
+  const foldedCharacters = characters.map(foldForSearch);
+  const folded = foldedCharacters.join("");
+  const sourceIndexAt: number[] = [];
+  foldedCharacters.forEach((part, index) => {
+    for (let i = 0; i < part.length; i++) sourceIndexAt.push(index);
+  });
+
+  const segments: { text: string; isMatch: boolean }[] = [];
+  let cursor = 0;
+  let matchStart = folded.indexOf(foldedQuery);
+
+  while (matchStart !== -1) {
+    const start = sourceIndexAt[matchStart];
+    const end = sourceIndexAt[matchStart + foldedQuery.length - 1] + 1;
+
+    if (start > cursor) {
+      segments.push({
+        text: characters.slice(cursor, start).join(""),
+        isMatch: false,
+      });
+    }
+    segments.push({
+      text: characters.slice(start, end).join(""),
+      isMatch: true,
+    });
+
+    cursor = end;
+    matchStart = folded.indexOf(foldedQuery, matchStart + foldedQuery.length);
+  }
+
+  if (cursor < characters.length) {
+    segments.push({ text: characters.slice(cursor).join(""), isMatch: false });
+  }
+
+  return segments;
+};
+
+const escapeCsvValue = (value: string) =>
+  /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
+export const createImportTemplateCsv = () =>
+  [IMPORT_TEMPLATE_HEADER, ...IMPORT_TEMPLATE_ROWS]
+    .map((row) => row.map(escapeCsvValue).join(","))
+    .join("\n");
+
+export const getRetireToggleStates = (translation: TranslationListItem) => {
+  const isNormalRetired =
+    translation.isRetired || translation.isIntervalRetired;
+  const isReverseRetired =
+    translation.isReverseRetired || translation.isReverseIntervalRetired;
+  const areBothRetired = isNormalRetired && isReverseRetired;
+
+  return {
+    normal: {
+      checked: isNormalRetired,
+      disabled: isNormalRetired && !translation.isRetired,
+    },
+    reverse: {
+      checked: isReverseRetired,
+      disabled: isReverseRetired && !translation.isReverseRetired,
+    },
+    both: {
+      checked: areBothRetired,
+      disabled:
+        areBothRetired &&
+        !translation.isRetired &&
+        !translation.isReverseRetired,
+    },
+  };
+};
+
+export const getChangedRetireDirection = (
+  changed: RetireTranslationsBulkResponse,
+): FlashcardDirection | null => {
+  const hasNormal = changed.normalIds.length > 0;
+  const hasReverse = changed.reverseIds.length > 0;
+
+  if (hasNormal && hasReverse) return FLASHCARD_DIRECTION.Both;
+  if (hasNormal) return FLASHCARD_DIRECTION.Normal;
+  if (hasReverse) return FLASHCARD_DIRECTION.Reverse;
+  return null;
+};
+
+export const getRetireChangeSummary = (
+  changed: RetireTranslationsBulkResponse,
+) => {
+  const direction = getChangedRetireDirection(changed);
+  const wordCount = new Set([...changed.normalIds, ...changed.reverseIds]).size;
+  const cardCount = changed.normalIds.length + changed.reverseIds.length;
+
+  return {
+    direction,
+    wordCount,
+    cardCount,
+    isMixed:
+      direction === FLASHCARD_DIRECTION.Both && cardCount < wordCount * 2,
+  };
+};
+
+export const getColumnClassName = (columnDef: { meta?: unknown }) =>
+  (columnDef.meta as { className?: string } | undefined)?.className;
+
+export const getAriaSort = (
+  columnId: string,
+  sorted: false | SortDirection,
+): "ascending" | "descending" | "none" | undefined => {
+  if (sorted === "asc") return "ascending";
+  if (sorted === "desc") return "descending";
+
+  return (SORTABLE_COLUMNS as readonly string[]).includes(columnId)
+    ? "none"
+    : undefined;
+};
+
+export const getPageSkeletonColumns = () =>
+  Object.entries(COLUMN_CLASS_NAMES).map(([id, className]) => ({
+    id,
+    className: cn(
+      className,
+      MOBILE_HIDDEN_COLUMNS.includes(id) && "max-lg:hidden",
+    ),
+  }));
+
+export const getColumnVisibility = (
+  isMobile: boolean,
+  isSelectionMode: boolean,
+) =>
+  Object.fromEntries(
+    MOBILE_HIDDEN_COLUMNS.map((id) => [
+      id,
+      !isMobile || (id === "select" && isSelectionMode),
+    ]),
+  );

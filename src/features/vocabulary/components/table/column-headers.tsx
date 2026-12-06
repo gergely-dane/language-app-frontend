@@ -5,6 +5,7 @@ import type { HeaderContext } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { TranslationListItem } from "@/features/vocabulary/types";
 import { useI18n } from "@/hooks/use-i18n";
+import { useIsMobileScreen } from "@/hooks/use-is-mobile-screen";
 
 import { SortableTableHeaderText } from "./sortable-table-header-text";
 
@@ -20,7 +21,7 @@ export const WordHeader = ({
 export const TranslationsHeader = () => {
   const t = useI18n();
   return (
-    <p className="text-xs font-medium tracking-wide uppercase">
+    <p className="truncate text-xs font-medium tracking-wide uppercase">
       {t("general.translations")}
     </p>
   );
@@ -30,9 +31,15 @@ export const NextReviewHeader = ({
   column,
 }: HeaderContext<TranslationListItem, unknown>) => {
   const t = useI18n();
+  const isMobile = useIsMobileScreen();
+
   return (
     <SortableTableHeaderText
-      headerName={t("vocabulary.nextReview.title")}
+      headerName={
+        isMobile
+          ? t("vocabulary.nextReview.titleShort")
+          : t("vocabulary.nextReview.title")
+      }
       column={column}
     />
   );
@@ -54,16 +61,22 @@ export const SelectHeader = ({
   table,
 }: HeaderContext<TranslationListItem, unknown>) => {
   const t = useI18n();
+  const hasSelection = Object.keys(table.getState().rowSelection).length > 0;
 
   return (
     <Checkbox
-      className="data-[state=checked]:border-primary-foreground"
-      onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+      onCheckedChange={() => {
+        if (hasSelection) table.resetRowSelection(true);
+        else table.toggleAllPageRowsSelected(true);
+      }}
       checked={
-        table.getIsAllPageRowsSelected() ||
-        (table.getIsSomePageRowsSelected() && "indeterminate")
+        table.getIsAllPageRowsSelected() || (hasSelection && "indeterminate")
       }
-      aria-label={t("vocabulary.selection.selectAll")}
+      aria-label={
+        hasSelection
+          ? t("vocabulary.selection.clearAll")
+          : t("vocabulary.selection.selectAll")
+      }
     />
   );
 };

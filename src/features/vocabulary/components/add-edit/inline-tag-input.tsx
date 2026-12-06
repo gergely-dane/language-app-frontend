@@ -10,8 +10,8 @@ import {
 import { EditableTag } from "@/features/vocabulary/components/add-edit/editable-tag";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "@/features/vocabulary/constants";
 import {
+  addTagsKeepingOverflow,
   moveTag,
-  parseTagInput,
   replaceTagAt,
 } from "@/features/vocabulary/utils";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,6 @@ type InlineTagInputProps = {
   onInputValueChange: (value: string) => void;
   onEmptyEnter?: (e: KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string;
-  autoFocus?: boolean;
   id?: string;
   enterKeyHint?:
     | "done"
@@ -44,7 +43,6 @@ export const InlineTagInput = ({
   onInputValueChange,
   onEmptyEnter,
   placeholder,
-  autoFocus = false,
   id,
   enterKeyHint,
   autoCapitalize,
@@ -77,8 +75,9 @@ export const InlineTagInput = ({
 
       if (atCapacity) return;
 
-      onTagsChange(parseTagInput(trimmed, tags));
-      onInputValueChange("");
+      const { tags: next, overflow } = addTagsKeepingOverflow(trimmed, tags);
+      onTagsChange(next);
+      onInputValueChange(overflow);
       return;
     }
 
@@ -100,19 +99,21 @@ export const InlineTagInput = ({
   };
 
   const handleInputChange = (value: string) => {
-    if (value.includes(",")) {
+    if (value.includes(",") && !atCapacity) {
       const lastCommaIndex = value.lastIndexOf(",");
-      const next = parseTagInput(value.slice(0, lastCommaIndex), tags);
+      const { tags: next, overflow } = addTagsKeepingOverflow(
+        value.slice(0, lastCommaIndex),
+        tags,
+      );
       onTagsChange(next);
 
-      const remainder =
-        next.length >= MAX_TAGS
-          ? ""
-          : value
-              .slice(lastCommaIndex + 1)
-              .trimStart()
-              .slice(0, MAX_TAG_LENGTH);
-      onInputValueChange(remainder);
+      const remainder = value.slice(lastCommaIndex + 1).trimStart();
+      onInputValueChange(
+        [overflow, remainder]
+          .filter(Boolean)
+          .join(", ")
+          .slice(0, MAX_TAG_LENGTH),
+      );
       return;
     }
 
@@ -125,8 +126,9 @@ export const InlineTagInput = ({
 
     e.preventDefault();
     const combined = `${inputValue},${text.replace(/[\n\r]+/g, ",")}`;
-    onTagsChange(parseTagInput(combined, tags));
-    onInputValueChange("");
+    const { tags: next, overflow } = addTagsKeepingOverflow(combined, tags);
+    onTagsChange(next);
+    onInputValueChange(overflow.slice(0, MAX_TAG_LENGTH));
   };
 
   const handleRemoveTag = (index: number) => {
@@ -199,10 +201,10 @@ export const InlineTagInput = ({
           />
         ))}
 
-        <div className="relative inline-grid max-w-full grow basis-auto">
+        <div className="relative inline-grid max-w-full min-w-0 grow basis-auto">
           <span
             aria-hidden
-            className="invisible col-start-1 row-start-1 px-1.5 py-1 text-base whitespace-pre md:text-sm"
+            className="invisible col-start-1 row-start-1 overflow-hidden px-1.5 py-1 text-base whitespace-pre md:text-sm"
           >
             {inputValue || " "}
           </span>
@@ -218,10 +220,8 @@ export const InlineTagInput = ({
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             placeholder={tags.length === 0 ? placeholder : undefined}
-            autoFocus={autoFocus}
             enterKeyHint={enterKeyHint}
             autoCapitalize={autoCapitalize}
-            disabled={atCapacity}
           />
         </div>
       </div>

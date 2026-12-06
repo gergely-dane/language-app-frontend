@@ -1,4 +1,6 @@
-import type { LanguagePair } from "./types";
+import { ANY_LANGUAGE_VALUE } from "@/features/languages/constants";
+import type { LanguagePair } from "@/features/languages/types";
+import { type SelectOption } from "@/types";
 
 const getLanguageCounts = (
   languagePairs: LanguagePair[],
@@ -32,3 +34,22 @@ export const getLanguageOptions = (
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => [id, counts.get(id) ?? 0]);
 };
+
+export const getLanguageSelectOptions = (
+  languageCounts: [number | null, number][],
+  getLanguageString: (id: number) => string,
+  anyLabel: string,
+): SelectOption[] => [
+  { value: ANY_LANGUAGE_VALUE, label: anyLabel },
+  ...languageCounts.flatMap(([id, count]) =>
+    id == null
+      ? []
+      : [{ value: String(id), label: getLanguageString(id), count }],
+  ),
+];
+
+export const toLanguageSelectValue = (id: number | null) =>
+  id == null ? ANY_LANGUAGE_VALUE : String(id);
+
+export const parseLanguageSelectValue = (value: string): number | null =>
+  value === ANY_LANGUAGE_VALUE ? null : Number(value);

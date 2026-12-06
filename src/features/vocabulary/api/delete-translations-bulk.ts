@@ -1,27 +1,27 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api-client";
 
-export interface DeleteTranslationsBulkRequest {
+interface DeleteTranslationsBulkRequest {
   ids: number[];
 }
 
-export const useDeleteTranslationsBulk = () => {
-  const queryClient = useQueryClient();
+const DELETE_TRANSLATIONS_BULK_URL = "/translations/delete-bulk";
 
-  return useMutation({
-    mutationFn: async (body: DeleteTranslationsBulkRequest) => {
-      await apiClient.post(`/translations/delete-bulk`, body);
-      return body;
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["translations"] });
-      void queryClient.invalidateQueries({ queryKey: ["language-pairs"] });
-      void queryClient.invalidateQueries({ queryKey: ["flashcards"] });
-      void queryClient.invalidateQueries({ queryKey: ["statistics"] });
-    },
-    onError: (error) => {
-      console.error("Failed to delete translation:", error);
-    },
-  });
+export const deleteTranslationsBulk = async (
+  body: DeleteTranslationsBulkRequest,
+) => {
+  await apiClient.post(DELETE_TRANSLATIONS_BULK_URL, body);
 };
+
+export const deleteTranslationsBulkOnUnload = (
+  body: DeleteTranslationsBulkRequest,
+) => apiClient.postOnUnload(DELETE_TRANSLATIONS_BULK_URL, body);
+
+export const invalidateDeletedTranslationQueries = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["translations"] }),
+    queryClient.invalidateQueries({ queryKey: ["language-pairs"] }),
+    queryClient.invalidateQueries({ queryKey: ["flashcards"] }),
+    queryClient.invalidateQueries({ queryKey: ["statistics"] }),
+  ]);

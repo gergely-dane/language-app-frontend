@@ -18,9 +18,9 @@ import { ExportFormatSelector } from "@/features/vocabulary/components/export/ex
 import { ExportScopeSelector } from "@/features/vocabulary/components/export/export-scope-selector";
 import { EXPORT_FORMAT, EXPORT_SCOPE } from "@/features/vocabulary/constants";
 import type {
-  ExportFilter,
   ExportFormat,
   ExportScope,
+  TranslationFilter,
 } from "@/features/vocabulary/types";
 import {
   getDefaultExportScope,
@@ -31,7 +31,7 @@ import { downloadFile } from "@/lib/utils";
 
 type ExportFormContentProps = {
   selectedIds: number[];
-  filter: ExportFilter;
+  filter: TranslationFilter;
   isFiltered: boolean;
   filteredCount: number;
   onClose: () => void;

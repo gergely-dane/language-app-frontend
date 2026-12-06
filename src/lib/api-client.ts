@@ -11,6 +11,7 @@ import { supabaseClient } from "@/lib/supabase-client";
 class ApiClient {
   private static instance: ApiClient;
   private client: AxiosInstance;
+  private accessToken: string | null = null;
 
   private constructor() {
     this.client = axios.create({
@@ -33,11 +34,28 @@ class ApiClient {
       data: { session },
     } = await supabaseClient.auth.getSession();
 
-    return session?.access_token
-      ? {
-          Authorization: `Bearer ${session.access_token}`,
-        }
+    this.accessToken = session?.access_token ?? null;
+
+    return this.getAuthorizationHeader();
+  }
+
+  private getAuthorizationHeader(): RawAxiosRequestHeaders {
+    return this.accessToken
+      ? { Authorization: `Bearer ${this.accessToken}` }
       : {};
+  }
+
+  // Survives page unload, so it cannot await a fresh session: it reuses the token of the last request.
+  public postOnUnload(url: string, data: unknown) {
+    void fetch(`${env.NEXT_PUBLIC_BACKEND_URL}${url}`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        ...(this.getAuthorizationHeader() as Record<string, string>),
+      },
+      body: JSON.stringify(data),
+    });
   }
 
   public async get<T = any>(url: string, config?: AxiosRequestConfig) {

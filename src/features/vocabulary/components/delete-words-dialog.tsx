@@ -3,38 +3,41 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useI18n } from "@/hooks/use-i18n";
 
-type DeleteWordDialogProps = {
+type DeleteWordsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  wordCount: number;
-  onDelete: () => void;
+  count: number;
+  onConfirm: () => void;
 };
 
-export const DeleteWordDialog = ({
+export const DeleteWordsDialog = ({
   open,
   onOpenChange,
-  wordCount,
-  onDelete,
-}: DeleteWordDialogProps) => {
+  count,
+  onConfirm,
+}: DeleteWordsDialogProps) => {
   const t = useI18n();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("vocabulary.deleteWords.areYouSure")}</DialogTitle>
+          <DialogTitle>
+            {t("vocabulary.deleteWords.title", { count })}
+          </DialogTitle>
 
           <DialogDescription>
-            {t("vocabulary.deleteWords.description", { count: wordCount })}
+            {t("vocabulary.deleteWords.description")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex justify-end gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("general.cancel")}
           </Button>
@@ -42,13 +45,13 @@ export const DeleteWordDialog = ({
           <Button
             variant="destructive"
             onClick={() => {
-              onDelete();
               onOpenChange(false);
+              onConfirm();
             }}
           >
-            {t("vocabulary.deleteWords.delete")}
+            {t("vocabulary.deleteWords.confirm", { count })}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

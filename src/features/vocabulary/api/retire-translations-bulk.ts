@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { type FlashcardDirection } from "@/features/vocabulary/types";
+import {
+  type FlashcardDirection,
+  retireTranslationsBulkResponseSchema,
+} from "@/features/vocabulary/types";
 import { apiClient } from "@/lib/api-client";
 
 export interface RetireTranslationsBulkRequest {
@@ -14,8 +17,11 @@ export const useRetireTranslationsBulk = () => {
 
   return useMutation({
     mutationFn: async (body: RetireTranslationsBulkRequest) => {
-      await apiClient.post(`/translations/retire-bulk`, body);
-      return body;
+      const { data } = await apiClient.post<unknown>(
+        `/translations/retire-bulk`,
+        body,
+      );
+      return retireTranslationsBulkResponseSchema.parse(data);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["translations"] });

@@ -46,11 +46,29 @@ const DialogOverlay = ({
   );
 };
 
+// A menu item that opens a dialog is gone once the menu closes, so focus returns to the menu's trigger.
+const getReturnFocusTarget = (element: Element | null): HTMLElement | null => {
+  let target = element;
+  let menu = target?.closest("[role=menu]");
+
+  while (menu) {
+    const triggerId = menu.getAttribute("aria-labelledby");
+    target = triggerId ? document.getElementById(triggerId) : null;
+    menu = target?.closest("[role=menu]");
+  }
+
+  return target instanceof HTMLElement ? target : null;
+};
+
 const DialogContent = ({
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content>) => {
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -60,6 +78,19 @@ const DialogContent = ({
           className,
         )}
         data-slot="dialog-content"
+        onOpenAutoFocus={(event) => {
+          returnFocusRef.current = getReturnFocusTarget(document.activeElement);
+          onOpenAutoFocus?.(event);
+        }}
+        // Radix only returns focus to a DialogTrigger; these dialogs are opened from state, so restore it by hand.
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          const returnFocus = returnFocusRef.current;
+          if (event.defaultPrevented || !returnFocus?.isConnected) return;
+
+          event.preventDefault();
+          returnFocus.focus({ preventScroll: true });
+        }}
         {...props}
       >
         {children}

@@ -1,12 +1,12 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ExportFormContent } from "@/features/vocabulary/components/export/export-form-content";
-import type { ExportFilter } from "@/features/vocabulary/types";
+import type { TranslationFilter } from "@/features/vocabulary/types";
 
 type ExportDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedIds: number[];
-  filter: ExportFilter;
+  filter: TranslationFilter;
   isFiltered: boolean;
   filteredCount: number;
 };

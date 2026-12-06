@@ -16,7 +16,15 @@ export const paginatedResponseSchema = <T extends z.ZodType>(itemSchema: T) =>
 
 export type BaseEntity = z.infer<typeof baseEntitySchema>;
 
-export type PaginatedResponse<T> = Omit<
-  z.infer<ReturnType<typeof paginatedResponseSchema>>,
-  "data"
-> & { data: T[] };
+export type SelectOption = {
+  value: string;
+  label: string;
+  keywords?: string[];
+  count?: number;
+};
+
+export type SelectOptionGroup = {
+  heading?: string;
+  countLabel?: string;
+  options: SelectOption[];
+};

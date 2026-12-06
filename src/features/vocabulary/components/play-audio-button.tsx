@@ -25,9 +25,9 @@ export const PlayAudioButton = ({
       size="icon"
       ripple={!isDisabled && !isPlaying}
       onClick={() => void play()}
-      aria-label={t("flashcards.playAudio")}
+      aria-label={t("vocabulary.playAudioOf", { text })}
       className={cn(
-        "hover:bg-muted dark:hover:bg-muted -mt-1 -mb-[5px] size-5.5 shrink-0 opacity-0 group-hover:opacity-100 max-lg:opacity-100",
+        "lg:hover:bg-muted lg:dark:hover:bg-muted -mt-1 -mb-[5px] size-5.5 shrink-0 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 max-lg:-mx-[9px] max-lg:-mt-[13px] max-lg:-mb-[14px] max-lg:size-10 max-lg:opacity-100 max-lg:hover:bg-transparent max-lg:dark:hover:bg-transparent",
         isPlaying
           ? "text-primary cursor-default opacity-100"
           : isDisabled

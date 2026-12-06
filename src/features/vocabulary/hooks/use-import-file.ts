@@ -20,7 +20,9 @@ export const useImportFile = (onImported: () => void) => {
       const response = await importSpreadsheet.mutateAsync({ file });
       onImported();
       showAlert({
-        title: `${t("vocabulary.successfullyImported")} ${response.importedCount} ${t("vocabulary.translations")}.`,
+        title: t("vocabulary.import.success", {
+          count: response.importedCount,
+        }),
         variant: "default",
       });
     } catch (error: any) {

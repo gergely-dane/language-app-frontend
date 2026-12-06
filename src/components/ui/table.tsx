@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const Table = ({ className, ...props }: React.ComponentProps<"table">) => {
   return (
     <div
-      className="border-muted relative w-full overflow-x-auto rounded-lg border-1 shadow-md"
+      className="border-muted relative w-full overflow-x-auto rounded-lg border-1 shadow-sm"
       data-slot="table-container"
     >
       <table
@@ -62,7 +62,7 @@ const TableRow = ({ className, ...props }: React.ComponentProps<"tr">) => {
   return (
     <tr
       className={cn(
-        "hover:bg-accent data-[state=selected]:bg-muted border-muted border-b-1 transition-colors",
+        "hover:bg-accent data-[state=selected]:bg-primary/8 dark:data-[state=selected]:bg-primary/15 border-muted border-b-1 transition-colors",
         className,
       )}
       data-slot="table-row"
@@ -75,7 +75,7 @@ const TableHead = ({ className, ...props }: React.ComponentProps<"th">) => {
   return (
     <th
       className={cn(
-        "text-foreground bg-primary text-primary-foreground h-10 border-b-1 px-2 text-left align-middle font-bold whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "bg-secondary text-muted-foreground border-muted h-10 border-b-1 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
       )}
       data-slot="table-head"
