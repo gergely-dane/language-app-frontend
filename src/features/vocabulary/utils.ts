@@ -23,9 +23,12 @@ import {
   type FlashcardDirection,
   type RetireTranslationsBulkResponse,
   storedLanguageIdSchema,
+  type Translation,
   type TranslationListItem,
+  type UpdateTranslationRequest,
   type VocabularyFilterState,
   vocabularyUrlStateSchema,
+  type Word,
 } from "@/features/vocabulary/types";
 import { cn } from "@/lib/utils";
 
@@ -308,6 +311,32 @@ export const getChangedRetireDirection = (
   if (hasReverse) return FLASHCARD_DIRECTION.Reverse;
   return null;
 };
+
+const toOptimisticWords = (texts: string[], existing: Word[]): Word[] =>
+  texts.map(
+    (word, index) =>
+      existing.find((current) => current.word === word) ?? {
+        id: -(index + 1),
+        word,
+      },
+  );
+
+export const applyTranslationUpdate = <T extends Translation>(
+  translation: T,
+  update: UpdateTranslationRequest,
+): T => ({
+  ...translation,
+  words: toOptimisticWords(update.words, translation.words),
+  translations: toOptimisticWords(
+    update.translations,
+    translation.translations,
+  ),
+  sourceLanguageId: update.sourceLanguageId,
+  targetLanguageId: update.targetLanguageId,
+  definition: update.definition,
+  isRetired: update.isRetired,
+  isReverseRetired: update.isReverseRetired,
+});
 
 export const getRetireChangeSummary = (
   changed: RetireTranslationsBulkResponse,

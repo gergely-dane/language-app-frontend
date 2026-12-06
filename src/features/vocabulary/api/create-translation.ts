@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { type UpdateTranslationRequest } from "@/features/vocabulary/api/update-translation";
-import { translationSchema } from "@/features/vocabulary/types";
+import {
+  translationSchema,
+  type UpdateTranslationRequest,
+} from "@/features/vocabulary/types";
 import { apiClient } from "@/lib/api-client";
 
 interface CreateTranslationRequest extends UpdateTranslationRequest {

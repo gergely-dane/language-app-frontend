@@ -9,7 +9,7 @@ import {
   type TRANSLATION_STATUS,
   TRANSLATION_STATUS_OPTIONS,
 } from "@/features/vocabulary/constants";
-import { baseEntitySchema } from "@/types";
+import { baseEntitySchema, paginatedResponseSchema } from "@/types";
 
 export const wordSchema = z.object({
   id: z.number(),
@@ -34,6 +34,10 @@ export const translationListItemSchema = translationSchema.extend({
   isIntervalRetired: z.boolean(),
   isReverseIntervalRetired: z.boolean(),
 });
+
+export const translationListPageSchema = paginatedResponseSchema(
+  translationListItemSchema,
+);
 
 export const translationIdsSchema = z.array(z.number());
 
@@ -67,6 +71,18 @@ export type Word = z.infer<typeof wordSchema>;
 export type Translation = z.infer<typeof translationSchema>;
 
 export type TranslationListItem = z.infer<typeof translationListItemSchema>;
+
+export type TranslationListPage = z.infer<typeof translationListPageSchema>;
+
+export type UpdateTranslationRequest = {
+  words: string[];
+  translations: string[];
+  sourceLanguageId: number;
+  targetLanguageId: number;
+  definition?: string;
+  isRetired: boolean;
+  isReverseRetired: boolean;
+};
 
 export type RetireTranslationsBulkResponse = z.infer<
   typeof retireTranslationsBulkResponseSchema

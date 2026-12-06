@@ -34,6 +34,7 @@ import { useImportFile } from "@/features/vocabulary/hooks/use-import-file";
 import {
   type Translation,
   type TranslationListItem,
+  type UpdateTranslationRequest,
 } from "@/features/vocabulary/types";
 import {
   getStoredLanguageId,
@@ -198,6 +199,27 @@ export const AddEditFormContent = ({
     void handleSave();
   };
 
+  const showSavedAlert = () =>
+    showAlert({ title: t("vocabulary.wordSaved"), variant: "default" });
+
+  const saveEdit = async (payload: UpdateTranslationRequest) => {
+    try {
+      const updatedTranslation = await updateTranslation.mutateAsync(payload);
+      onSaved?.(updatedTranslation);
+    } catch (error: any) {
+      showAlert({
+        title:
+          (error.response?.data?.message as string) ||
+          t("vocabulary.errorSavingWord"),
+        variant: "destructive",
+        action: {
+          label: t("general.retry"),
+          onClick: () => void saveEdit(payload),
+        },
+      });
+    }
+  };
+
   const handleSave = async () => {
     if (
       (!word && !wordList.length) ||
@@ -211,7 +233,7 @@ export const AddEditFormContent = ({
     const finalWords = parseTagInput(word, wordList);
     const finalTranslations = parseTagInput(translation, translationList);
 
-    const payload = {
+    const payload: UpdateTranslationRequest = {
       words: finalWords,
       translations: finalTranslations,
       sourceLanguageId: effectiveSourceLanguageId,
@@ -221,33 +243,32 @@ export const AddEditFormContent = ({
       isReverseRetired,
     };
 
+    if (editMode) {
+      onClose();
+      showSavedAlert();
+      void saveEdit(payload);
+      return;
+    }
+
     try {
-      if (editMode) {
-        const updatedTranslation = await updateTranslation.mutateAsync(payload);
-        onSaved?.(updatedTranslation);
-      } else {
-        await createTranslation.mutateAsync({
-          ...payload,
-          knowledgeLevel,
-        });
+      await createTranslation.mutateAsync({
+        ...payload,
+        knowledgeLevel,
+      });
 
-        resetForm();
+      resetForm();
 
-        storeLastAddedLanguageId(
-          LAST_ADDED_SOURCE_LANGUAGE_KEY,
-          effectiveSourceLanguageId,
-        );
-        storeLastAddedLanguageId(
-          LAST_ADDED_TARGET_LANGUAGE_KEY,
-          effectiveTargetLanguageId,
-        );
-      }
+      storeLastAddedLanguageId(
+        LAST_ADDED_SOURCE_LANGUAGE_KEY,
+        effectiveSourceLanguageId,
+      );
+      storeLastAddedLanguageId(
+        LAST_ADDED_TARGET_LANGUAGE_KEY,
+        effectiveTargetLanguageId,
+      );
 
       onClose();
-      showAlert({
-        title: t("vocabulary.wordSaved"),
-        variant: "default",
-      });
+      showSavedAlert();
     } catch (error: any) {
       showAlert({
         title:

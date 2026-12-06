@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import {
-  translationListItemSchema,
+  translationListPageSchema,
   type TranslationStatus,
 } from "@/features/vocabulary/types";
 import { apiClient } from "@/lib/api-client";
-import { paginatedResponseSchema } from "@/types";
 
 interface GetTranslationsQuery {
   search?: string;
@@ -18,13 +17,15 @@ interface GetTranslationsQuery {
   status?: TranslationStatus | null;
 }
 
+export const translationListQueryKey = ["translations", "list"];
+
 export const useTranslations = (params: GetTranslationsQuery) =>
   useQuery({
-    queryKey: ["translations", params],
+    queryKey: [...translationListQueryKey, params],
     queryFn: async () => {
       const { data } = await apiClient.get<unknown>("/translations", {
         params,
       });
-      return paginatedResponseSchema(translationListItemSchema).parse(data);
+      return translationListPageSchema.parse(data);
     },
   });
